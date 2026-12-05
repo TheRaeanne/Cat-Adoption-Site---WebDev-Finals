@@ -1,0 +1,51 @@
+cat_id,shelter_id,name,age_months,sex,breed,color,temperament,description,photo_url,status
+1,1,Mochi,8,Female,Puspin,White,"Playful, affectionate",Mochi is a bubbly young cat who loves chasing feather toys and curling up on laps.,/images/cats/cat_1.jpg,available
+2,1,Garfield,36,Male,Orange Tabby,Orange,"Lazy, friendly","A big, easygoing boy who loves naps, treats, and being near his humans.",/images/cats/cat_2.jpg,pending
+3,1,Luna,14,Female,Puspin,Black,"Shy, gentle",Luna takes time to warm up but becomes very loyal once she trusts you.,/images/cats/cat_3.jpg,available
+4,1,Oreo,24,Male,Domestic Shorthair,Black and White,"Energetic, curious",Oreo loves climbing and exploring every corner of the house.,/images/cats/cat_4.jpg,available
+5,1,Bella,6,Female,Persian,Cream,"Calm, quiet","Bella is a fluffy, gentle girl who needs regular grooming.",/images/cats/cat_5.jpg,available
+6,1,Simba,48,Male,Puspin,Orange,"Independent, calm",Simba is a mature cat who enjoys a quiet home and a steady routine.,/images/cats/cat_6.jpg,adopted
+7,2,Nala,10,Female,Siamese Mix,Cream and Brown,"Vocal, social",Nala loves to talk and follow you around the house.,/images/cats/cat_7.jpg,available
+8,2,Tiger,18,Male,Puspin,Brown Tabby,"Active, playful",Tiger has endless energy and gets along well with other cats.,/images/cats/cat_8.jpg,available
+9,2,Cleo,30,Female,Bengal Mix,Spotted Brown,"Energetic, intelligent",Cleo can learn tricks and needs lots of toys and enrichment.,/images/cats/cat_9.jpg,pending
+10,2,Pepper,12,Male,Puspin,Gray,"Gentle, cuddly",Pepper is a cuddle bug who purrs the moment he is picked up.,/images/cats/cat_10.jpg,available
+11,2,Mimi,60,Female,Puspin,Calico,"Calm, affectionate",A senior sweetheart looking for a peaceful forever home.,/images/cats/cat_11.jpg,available
+12,2,Ash,4,Male,Puspin,Gray,"Playful, curious",Ash is a rescued kitten who is well socialized and full of energy.,/images/cats/cat_12.jpg,available
+13,3,Biscuit,16,Male,Scottish Fold,Cream,"Sweet, laid-back",Biscuit is calm and loves being wherever the people are.,/images/cats/cat_13.jpg,available
+14,3,Coco,22,Female,Persian Mix,Chocolate,"Quiet, loving",Coco enjoys gentle pets and sunny windowsills.,/images/cats/cat_14.jpg,pending
+15,3,Felix,40,Male,Tuxedo,Black and White,"Friendly, confident",Felix greets everyone at the door and is great with kids.,/images/cats/cat_15.jpg,available
+16,3,Snowball,9,Female,Puspin,White,"Playful, mischievous",Snowball loves knocking things off tables and chasing laser dots.,/images/cats/cat_16.jpg,available
+17,3,Zeus,72,Male,Maine Coon Mix,Brown Tabby,"Gentle giant, calm","Zeus is large, patient, and perfect for a relaxed household.",/images/cats/cat_17.jpg,available
+18,3,Daisy,5,Female,Puspin,Tortoiseshell,"Shy, sweet",Daisy is a kitten who is slowly learning to trust people.,/images/cats/cat_18.jpg,available
+19,4,Milo,20,Male,Puspin,Orange and White,"Outgoing, playful",Milo is a social butterfly who gets along with dogs too.,/images/cats/cat_19.jpg,available
+20,4,Princess,34,Female,Persian,White,"Regal, calm",Princess prefers a quiet home without small children.,/images/cats/cat_20.jpg,available
+21,4,Shadow,26,Male,Puspin,Black,"Independent, gentle",Shadow is a low-maintenance companion who enjoys his own space.,/images/cats/cat_21.jpg,available
+22,4,Peanut,7,Male,Puspin,Brown,"Energetic, cuddly","Peanut is a small, spunky kitten with a big personality.",/images/cats/cat_22.jpg,adopted
+23,4,Misty,15,Female,Russian Blue Mix,Gray,"Reserved, loyal",Misty bonds closely with one person and loves quiet evenings.,/images/cats/cat_23.jpg,available
+24,4,Rusty,54,Male,Puspin,Orange Tabby,"Mellow, friendly",Rusty is a calm adult and a great match for first-time owners.,/images/cats/cat_24.jpg,available
+25,5,Bean,11,Female,Puspin,Calico,"Playful, vocal",Bean chirps hello every morning and loves interactive play.,/images/cats/cat_25.jpg,available
+26,5,Tom,28,Male,British Shorthair Mix,Gray,"Calm, affectionate",Tom enjoys lap time and gentle play sessions.,/images/cats/cat_26.jpg,pending
+27,5,Cookie,13,Female,Puspin,Brown and White,"Social, curious",Cookie loves meeting new people and checking out every box.,/images/cats/cat_27.jpg,available
+28,5,Smokey,42,Male,Puspin,Smoke Gray,"Gentle, quiet",Smokey is a good fit for apartment living.,/images/cats/cat_28.jpg,available
+29,5,Lucky,3,Male,Puspin,Black and White,"Playful, energetic",Lucky was rescued from a drainage canal and is thriving now.,/images/cats/cat_29.jpg,available
+30,5,Ginger,19,Female,Puspin,Orange,"Affectionate, talkative",Ginger loves belly rubs and following her humans everywhere.,/images/cats/cat_30.jpg,adopted
+31,1,Hussy,6,Female,Puspin,Tuxedo,"Sweet, curious",Hussy is a sweet kitten who loves exploring corners and napping.,/images/cats/cat_31.jpg,available
+32,1,Asteroid Destroyer,13,Male,Puspin,White and Black,"Bold, playful",Asteroid Destroyer is a bold young cat who loves chasing toys.,/images/cats/cat_32.jpg,available
+33,1,Chip,44,Male,Puspin,Tuxedo,"Calm, observant",Chip is a calm adult who enjoys watching birds from windows.,/images/cats/cat_33.jpg,available
+34,1,Gaston,51,Male,Puspin,White,"Affectionate, clingy",Gaston is an affectionate cat who stays right by his human.,/images/cats/cat_34.jpg,available
+35,1,Luke,37,Male,Puspin,Black,"Shy, gentle",Luke is a shy boy and loves a quiet home.,/images/cats/cat_35.jpg,adopted
+36,1,Ben,42,Male,Puspin,Tortoiseshell,"Energetic, adventurous",Ben is an energetic boy always ready for climbing and play.,/images/cats/cat_36.jpg,available
+37,2,Brutus,15,Male,Puspin,White and Orange,"Quiet, independent",Brutus is an independent cat who likes pets on his terms.,/images/cats/cat_37.jpg,available
+38,2,Chonky,37,Female,Puspin,White and Tabby,"Social, friendly",Chonky is a social cat who greets everyone at the door.,/images/cats/cat_38.jpg,available
+39,2,Dryer Lint,29,Female,Puspin,Black,"Vocal, expressive",Dryer Lint is a vocal girl who loves meowing for treats.,/images/cats/cat_39.jpg,available
+40,2,Me,18,Female,Puspin,Gray Tabby,"Laid-back, cuddly",Me is a laid-back cat who spends hours snoozing in blankets.,/images/cats/cat_40.jpg,adopted
+41,3,Ow,18,Male,Puspin,White and Tabby,"Curious, fearless",Ow is a curious explorer who investigates every new box.,/images/cats/cat_41.jpg,available
+42,3,Wally Bayola,19,Male,Puspin,Orange,"Gentle, patient",Wally Bayola is a patient boy suited for calm households.,/images/cats/cat_42.jpg,available
+43,3,Bailey,12,Male,Puspin,Calico,"Playful, athletic",Bailey is a playful kitten who loves leaping and chasing after toys.,/images/cats/cat_43.jpg,pending
+44,3,Aigoo,48,Female,Puspin,White and Black,"Timid, sweet","Aigoo is a timid adult looking for a patient, gentle owner.",/images/cats/cat_44.jpg,pending
+45,4,Meowlody,30,Female,Puspin,White and Orange,"Confident, outgoing",Meowlody is an outgoing girl who quickly feels at home anywhere.,/images/cats/cat_45.jpg,available
+46,4,Purrsephone,45,Female,Puspin,Tortoiseshell,"Mellow, easygoing",Purrsephone is an easygoing cat who enjoys peaceful afternoons and naps.,/images/cats/cat_46.jpg,available
+47,4,Job,23,Male,Puspin,Gray Tabby,"Loyal, protective",Job is a loyal companion who bonds deeply with his person.,/images/cats/cat_47.jpg,available
+48,5,Mimi,30,Female,Puspin,Orange,"Mischievous, clever",Mimi is a clever girl who figures out how to open cabinets.,/images/cats/cat_48.jpg,available
+49,5,Didi,30,Female,Puspin,Calico,"Calm, dignified",Didi is a dignified lady who appreciates a predictable daily routine.,/images/cats/cat_49.jpg,pending
+50,5,Buffalo,25,Male,Puspin,White,"Lively, affectionate",Buffalo is a lively boy who balances zoomies with warm cuddles.,/images/cats/cat_50.jpg,adopted

@@ -1,0 +1,21 @@
+application_id,cat_id,adopter_id,housing_type,pet_experience,reason,current_status,submitted_at
+1,6,1,House,"Had two cats growing up, one lived to 17 years old.",Looking for a calm companion for my home office.,approved,9/2/2026
+2,22,2,Condo,"Currently have one adult cat, fully vaccinated.",Want a playmate for my cat and a pet for my kids.,approved,9/10/2026
+3,30,3,Apartment,Fostered rescue cats for 2 years.,I have the space and time to give Ginger a loving home.,approved,10/5/2026
+4,2,4,House,Raised cats and dogs all my life.,Garfield's relaxed personality fits our family.,under review,11/3/2026
+5,9,5,Condo,"Owned a Bengal mix before, very active cat.",I love intelligent cats and can provide lots of enrichment.,under review,11/8/2026
+6,14,6,Apartment,"First-time cat owner, has read extensively on cat care.",I work from home and want a quiet companion.,under review,11/12/2026
+7,26,7,House,"Two cats at home, both adopted from shelters.",Tom would make a great addition to our family.,under review,11/15/2026
+8,1,8,Condo,"Grew up with cats, no current pets.",I want a playful cat to keep me company.,submitted,11/20/2026
+9,7,9,Apartment,Had a Siamese cat for 12 years.,I miss having a talkative cat around the house.,submitted,11/22/2026
+10,15,10,House,No prior pet experience.,My kids want a cat.,rejected,10/18/2026
+11,17,11,Condo,"Had a rabbit, no cat experience.","Zeus looks like a gentle giant, and I want a calm pet.",rejected,10/25/2026
+12,4,12,Apartment,"Family cat for 8 years, recently passed away.",Ready to open my home to another cat.,submitted,11/24/2026
+13,20,3,Apartment,"Currently adopting Ginger, experienced with long-haired cats.",Princess would be a good companion for Ginger.,submitted,11/25/2026
+14,3,11,Townhouse,"Moved to a larger place, now ready for a cat.",Luna's shy personality matches my quiet lifestyle.,submitted,11/25/2026
+15,35,13,House,Cared for rescued stray cats for 5 years.,"Luke's shy, gentle nature fits my quiet household.",approved,10/12/2026
+16,40,14,Condo,Owned two indoor cats in my previous apartment.,Me's laid-back personality is ideal for condo living.,approved,10/28/2026
+17,43,15,House,Grew up with active cats and have a cat-proofed patio.,I have plenty of toys and space for an energetic cat like Bailey.,under review,11/16/2026
+18,44,16,Condo,"Patient first-time owner, volunteered at a local cat shelter.","Aigoo deserves a calm, loving home to build her confidence.",under review,11/18/2026
+19,49,17,Apartment,Had a senior cat for 14 years until last year.,Didi's calm demeanor matches my predictable daily routine.,under review,11/21/2026
+20,50,18,Townhouse,Currently have one friendly cat looking for a companion.,"Buffalo's lively, affectionate personality would fit right in.",approved,11/5/2026

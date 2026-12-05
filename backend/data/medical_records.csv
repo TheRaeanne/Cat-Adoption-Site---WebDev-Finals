@@ -1,0 +1,55 @@
+record_id,cat_id,is_vaccinated,is_neutered,treatment_notes,record_date
+1,1,TRUE,TRUE,Spayed and given anti-rabies and 4-in-1 vaccines. Healed well.,2026-08-10
+2,2,TRUE,TRUE,Neutered. Dewormed and treated for mild skin allergy.,2026-06-15
+3,3,TRUE,TRUE,"Spayed. Treated for upper respiratory infection, fully recovered.",2026-07-22
+4,4,TRUE,TRUE,Neutered and vaccinated. No health issues.,2026-08-01
+5,5,TRUE,FALSE,Vaccinated. Spay scheduled once she reaches 7 months.,2026-10-05
+6,6,TRUE,TRUE,Neutered. Routine deworming and flea treatment.,2026-05-18
+7,7,TRUE,TRUE,Spayed and vaccinated. Cleared of ear mites.,2026-08-25
+8,8,TRUE,TRUE,Neutered and vaccinated. Healthy.,2026-07-30
+9,9,TRUE,TRUE,Spayed. Treated for minor eye discharge.,2026-06-02
+10,10,TRUE,TRUE,Neutered and vaccinated. Dewormed.,2026-08-14
+11,11,TRUE,TRUE,"Spayed. Mild arthritis noted, joint supplements advised.",2026-05-27
+12,12,FALSE,FALSE,First vaccine given. Dewormed. Too young for neutering.,2026-10-12
+13,13,TRUE,TRUE,Neutered and vaccinated. Healthy.,2026-09-03
+14,14,TRUE,TRUE,Spayed. Needs regular grooming for matted fur.,2026-07-11
+15,15,TRUE,TRUE,Neutered and vaccinated. Healthy and active.,2026-06-20
+16,16,TRUE,TRUE,Spayed and vaccinated. Dewormed.,2026-08-29
+17,17,TRUE,TRUE,Neutered. Vaccinated and treated for fleas.,2026-05-09
+18,18,TRUE,FALSE,Vaccinated and dewormed. Spay scheduled in 2 months.,2026-10-20
+19,19,TRUE,TRUE,Neutered and vaccinated. Healthy.,2026-09-15
+20,20,TRUE,TRUE,Spayed. Treated for tear stains and mild eye irritation.,2026-07-04
+21,21,TRUE,TRUE,Neutered and vaccinated. No issues.,2026-08-08
+22,22,TRUE,FALSE,Vaccinated. Neuter appointment booked after adoption.,2026-08-30
+23,23,TRUE,TRUE,Spayed and vaccinated. Healthy.,2026-09-09
+24,24,TRUE,TRUE,"Neutered. Dental check, mild tartar.",2026-06-25
+25,25,TRUE,TRUE,Spayed and vaccinated. Dewormed.,2026-09-18
+26,26,TRUE,TRUE,Neutered and vaccinated. Healthy.,2026-08-19
+27,27,TRUE,TRUE,Spayed and vaccinated. Cleared of fleas.,2026-09-22
+28,28,TRUE,TRUE,"Neutered. Treated for ringworm, fully cleared.",2026-07-17
+29,29,FALSE,FALSE,Treated for malnutrition and parasites. First vaccine pending.,2026-11-02
+30,30,TRUE,TRUE,Spayed and vaccinated. Healthy.,2026-08-05
+31,12,TRUE,FALSE,Booster vaccine given. Neuter scheduled at 6 months.,2026-11-09
+32,29,FALSE,FALSE,First vaccine given. Weight is improving.,2026-11-16
+33,17,TRUE,TRUE,Dental cleaning done. Healthy weight.,2026-10-14
+34,11,TRUE,TRUE,Senior bloodwork normal. Continue joint supplements.,2026-11-05
+35,31,TRUE,TRUE,Spayed and vaccinated. Healthy.,2026-11-02
+36,32,TRUE,TRUE,Neutered and vaccinated. Healthy and active.,2026-10-11
+37,33,TRUE,TRUE,"Neutered and vaccinated. Dental check, mild tartar.",2026-02-22
+38,34,TRUE,TRUE,Neutered and vaccinated. Cleared of ear mites.,2026-03-02
+39,35,TRUE,TRUE,Neutered and vaccinated. Healthy.,2026-04-25
+40,36,TRUE,TRUE,Neutered and vaccinated. Dewormed.,2026-05-03
+41,37,TRUE,TRUE,Vaccinated. No issues.,2026-10-13
+42,38,TRUE,TRUE,Spayed and vaccinated. Healthy weight.,2026-08-04
+43,39,TRUE,TRUE,"Spayed and vaccinated. Treated for minor skin rash, cleared.",2026-08-14
+44,40,FALSE,TRUE,Spayed. First vaccine pending.,2026-09-09
+45,41,FALSE,TRUE,"Neutered. Dewormed, vaccination scheduled next month.",2026-09-15
+46,42,FALSE,TRUE,"Neutered. Cleared of fleas, first vaccine pending.",2026-09-20
+47,43,FALSE,TRUE,"Neutered. Recovering well from surgery, vaccines pending.",2026-10-08
+48,44,TRUE,TRUE,Spayed and vaccinated. Dental cleaning done.,2026-10-12
+49,45,TRUE,TRUE,Spayed and vaccinated. Healthy.,2026-10-21
+50,46,TRUE,TRUE,Spayed and vaccinated. Dewormed.,2026-10-28
+51,47,TRUE,TRUE,Neutered and vaccinated. Healthy and active.,2026-11-04
+52,48,TRUE,TRUE,Spayed and vaccinated. No issues.,2026-11-11
+53,49,TRUE,TRUE,"Spayed and vaccinated. Treated for mild eye irritation, cleared.",2026-11-15
+54,50,TRUE,TRUE,Neutered and vaccinated. Healthy.,2026-11-26

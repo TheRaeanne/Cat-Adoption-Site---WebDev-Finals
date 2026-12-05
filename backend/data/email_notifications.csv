@@ -1,0 +1,64 @@
+notification_id,application_id,recipient_email,type,subject,sent_at
+1,1,maria.santos@gmail.com,application_received,We received your application for Simba,2026-09-02 10:16:00
+2,1,qc.animalcareandadoption@gmail.com,new_application,New adoption application for Simba,2026-09-02 10:16:00
+3,1,maria.santos@gmail.com,status_update,Update on your application for Simba: under review,2026-09-03 9:01:00
+4,1,maria.santos@gmail.com,status_update,Update on your application for Simba: approved,2026-09-08 15:01:00
+5,2,juan.delacruz@gmail.com,application_received,We received your application for Peanut,2026-09-10 14:31:00
+6,2,biyaya.sanctuary@gmail.com,new_application,New adoption application for Peanut,2026-09-10 14:31:00
+7,2,juan.delacruz@gmail.com,status_update,Update on your application for Peanut: under review,2026-09-11 10:01:00
+8,2,juan.delacruz@gmail.com,status_update,Update on your application for Peanut: approved,2026-09-16 11:31:00
+9,3,angela.reyes@gmail.com,application_received,We received your application for Ginger,2026-10-05 9:46:00
+10,3,admin@caraphil.org,new_application,New adoption application for Ginger,2026-10-05 9:46:00
+11,3,angela.reyes@gmail.com,status_update,Update on your application for Ginger: under review,2026-10-06 13:01:00
+12,3,angela.reyes@gmail.com,status_update,Update on your application for Ginger: approved,2026-10-12 14:01:00
+13,4,mark.villanueva@gmail.com,application_received,We received your application for Garfield,2026-11-03 11:21:00
+14,4,qc.animalcareandadoption@gmail.com,new_application,New adoption application for Garfield,2026-11-03 11:21:00
+15,4,mark.villanueva@gmail.com,status_update,Update on your application for Garfield: under review,2026-11-05 10:01:00
+16,5,sofia.garcia@gmail.com,application_received,We received your application for Cleo,2026-11-08 16:06:00
+17,5,projectkuna@gmail.com,new_application,New adoption application for Cleo,2026-11-08 16:06:00
+18,5,sofia.garcia@gmail.com,status_update,Update on your application for Cleo: under review,2026-11-10 9:31:00
+19,6,carlo.mendoza@gmail.com,application_received,We received your application for Coco,2026-11-12 13:41:00
+20,6,kapon.ampon@gmail.com,new_application,New adoption application for Coco,2026-11-12 13:41:00
+21,6,carlo.mendoza@gmail.com,status_update,Update on your application for Coco: under review,2026-11-14 10:16:00
+22,7,bianca.aquino@gmail.com,application_received,We received your application for Tom,2026-11-15 10:11:00
+23,7,admin@caraphil.org,new_application,New adoption application for Tom,2026-11-15 10:11:00
+24,7,bianca.aquino@gmail.com,status_update,Update on your application for Tom: under review,2026-11-17 11:01:00
+25,8,paolo.ramos@gmail.com,application_received,We received your application for Mochi,2026-11-20 15:26:00
+26,8,qc.animalcareandadoption@gmail.com,new_application,New adoption application for Mochi,2026-11-20 15:26:00
+27,9,katrina.bautista@gmail.com,application_received,We received your application for Nala,2026-11-22 8:51:00
+28,9,projectkuna@gmail.com,new_application,New adoption application for Nala,2026-11-22 8:51:00
+29,10,rafael.cruz@gmail.com,application_received,We received your application for Felix,2026-10-18 12:01:00
+30,10,kapon.ampon@gmail.com,new_application,New adoption application for Felix,2026-10-18 12:01:00
+31,10,rafael.cruz@gmail.com,status_update,Update on your application for Felix: under review,2026-10-19 10:01:00
+32,10,rafael.cruz@gmail.com,status_update,Update on your application for Felix: rejected,2026-10-23 16:01:00
+33,11,nicole.fernandez@gmail.com,application_received,We received your application for Zeus,2026-10-25 17:31:00
+34,11,kapon.ampon@gmail.com,new_application,New adoption application for Zeus,2026-10-25 17:31:00
+35,11,nicole.fernandez@gmail.com,status_update,Update on your application for Zeus: under review,2026-10-26 9:01:00
+36,11,nicole.fernandez@gmail.com,status_update,Update on your application for Zeus: rejected,2026-10-30 14:31:00
+37,12,joshua.lim@gmail.com,application_received,We received your application for Oreo,2026-11-24 19:11:00
+38,12,qc.animalcareandadoption@gmail.com,new_application,New adoption application for Oreo,2026-11-24 19:11:00
+39,13,angela.reyes@gmail.com,application_received,We received your application for Princess,2026-11-25 9:01:00
+40,13,biyaya.sanctuary@gmail.com,new_application,New adoption application for Princess,2026-11-25 9:01:00
+41,14,nicole.fernandez@gmail.com,application_received,We received your application for Luna,2026-11-25 20:16:00
+42,14,qc.animalcareandadoption@gmail.com,new_application,New adoption application for Luna,2026-11-25 20:16:00
+43,15,april.delossantos@gmail.com,application_received,We received your application for Luke,2026-10-12 9:16:00
+44,15,qc.animalcareandadoption@gmail.com,new_application,New adoption application for Luke,2026-10-12 9:16:00
+45,15,april.delossantos@gmail.com,status_update,Update on your application for Luke: under review,2026-10-14 14:21:00
+46,15,april.delossantos@gmail.com,status_update,Update on your application for Luke: approved,2026-10-17 11:06:00
+47,16,may.quintos@gmail.com,application_received,We received your application for Me,2026-10-28 10:41:00
+48,16,projectkuna@gmail.com,new_application,New adoption application for Me,2026-10-28 10:41:00
+49,16,may.quintos@gmail.com,status_update,Update on your application for Me: under review,2026-10-30 16:11:00
+50,16,may.quintos@gmail.com,status_update,Update on your application for Me: approved,2026-11-02 13:31:00
+51,17,june.ong@gmail.com,application_received,We received your application for Bailey,2026-11-16 8:51:00
+52,17,kapon.ampon@gmail.com,new_application,New adoption application for Bailey,2026-11-16 8:51:00
+53,17,june.ong@gmail.com,status_update,Update on your application for Bailey: under review,2026-11-18 15:16:00
+54,18,carla.estrada@gmail.com,application_received,We received your application for Aigoo,2026-11-18 11:26:00
+55,18,kapon.ampon@gmail.com,new_application,New adoption application for Aigoo,2026-11-18 11:26:00
+56,18,carla.estrada@gmail.com,status_update,Update on your application for Aigoo: under review,2026-11-20 14:46:00
+57,19,erich.cojuangco@gmail.com,application_received,We received your application for Didi,2026-11-21 10:01:00
+58,19,admin@caraphil.org,new_application,New adoption application for Didi,2026-11-21 10:01:00
+59,19,erich.cojuangco@gmail.com,status_update,Update on your application for Didi: under review,2026-11-23 16:36:00
+60,20,christian.co@gmail.com,application_received,We received your application for Buffalo,2026-11-05 9:31:00
+61,20,admin@caraphil.org,new_application,New adoption application for Buffalo,2026-11-05 9:31:00
+62,20,christian.co@gmail.com,status_update,Update on your application for Buffalo: under review,2026-11-07 13:16:00
+63,20,christian.co@gmail.com,status_update,Update on your application for Buffalo: approved,2026-11-10 15:51:00
