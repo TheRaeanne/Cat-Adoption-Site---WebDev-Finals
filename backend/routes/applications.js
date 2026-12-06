@@ -156,7 +156,7 @@ router.post('/', async (req, res) => {
 router.get('/:id', (req, res) => {
   const app = db
     .prepare(
-      `SELECT a.*, c.name AS cat_name, ad.full_name, ad.email
+      `SELECT a.*, c.name AS cat_name, c.status AS cat_status, ad.full_name, ad.email
        FROM adoption_applications a
        JOIN cats c ON c.cat_id = a.cat_id
        JOIN adopters ad ON ad.adopter_id = a.adopter_id
@@ -169,6 +169,105 @@ router.get('/:id', (req, res) => {
     .prepare('SELECT status, remarks, changed_at FROM application_status_log WHERE application_id = ? ORDER BY log_id')
     .all(req.params.id);
   res.json({ ...app, history });
+});
+
+// ---- Shelter side: change an application's status ----
+const VALID_STATUSES = ['under review', 'approved', 'rejected'];
+
+// Which status changes are allowed
+const ALLOWED_NEXT = {
+  'submitted': ['under review', 'rejected'],
+  'under review': ['approved', 'rejected'],
+  'approved': [],
+  'rejected': [],
+};
+
+const DEFAULT_REMARKS = {
+  'under review': 'Shelter is reviewing the application.',
+  'approved': 'Cleared for adoption.',
+  'rejected': 'Application was not approved.',
+};
+
+function requireShelterKey(req, res, next) {
+  const key = process.env.SHELTER_KEY;
+  if (!key) return res.status(500).json({ error: 'SHELTER_KEY is not set on the server.' });
+  if (req.get('x-shelter-key') !== key) {
+    return res.status(401).json({ error: 'Invalid or missing shelter key.' });
+  }
+  next();
+}
+
+// PATCH /api/applications/:id/status
+router.patch('/:id/status', requireShelterKey, async (req, res) => {
+  const id = Number(req.params.id);
+  const status = clean(req.body && req.body.status).toLowerCase();
+  const remarks = clean(req.body && req.body.remarks) || DEFAULT_REMARKS[status];
+
+  if (!VALID_STATUSES.includes(status)) {
+    return res.status(400).json({ error: `Status must be one of: ${VALID_STATUSES.join(', ')}.` });
+  }
+
+  const app = db
+    .prepare(
+      `SELECT a.application_id, a.cat_id, a.current_status,
+              c.name AS cat_name, ad.full_name, ad.email
+       FROM adoption_applications a
+       JOIN cats c ON c.cat_id = a.cat_id
+       JOIN adopters ad ON ad.adopter_id = a.adopter_id
+       WHERE a.application_id = ?`
+    )
+    .get(id);
+  if (!app) return res.status(404).json({ error: 'Application not found.' });
+
+  if (!ALLOWED_NEXT[app.current_status].includes(status)) {
+    return res.status(409).json({
+      error: `Cannot change an application from "${app.current_status}" to "${status}".`,
+    });
+  }
+
+  const now = nowManila();
+  db.transaction(() => {
+    db.prepare('UPDATE adoption_applications SET current_status = ? WHERE application_id = ?').run(status, id);
+    db.prepare(
+      'INSERT INTO application_status_log (application_id, status, remarks, changed_at) VALUES (?, ?, ?, ?)'
+    ).run(id, status, remarks, now);
+
+    // Keep the cat's status in sync
+    if (status === 'under review') {
+      db.prepare("UPDATE cats SET status = 'pending' WHERE cat_id = ? AND status = 'available'").run(app.cat_id);
+    } else if (status === 'approved') {
+      db.prepare("UPDATE cats SET status = 'adopted' WHERE cat_id = ?").run(app.cat_id);
+    } else if (status === 'rejected') {
+      // Back to available only if no other application is still active for this cat
+      const stillActive = db
+        .prepare(
+          `SELECT 1 FROM adoption_applications
+           WHERE cat_id = ? AND application_id != ?
+           AND current_status IN ('under review', 'approved')`
+        )
+        .get(app.cat_id, id);
+      if (!stillActive) {
+        db.prepare("UPDATE cats SET status = 'available' WHERE cat_id = ? AND status = 'pending'").run(app.cat_id);
+      }
+    }
+  })();
+
+  // Email the adopter (a failed email must not undo the update)
+  const subject = `Update on your application for ${app.cat_name}: ${status}`;
+  const text =
+    `Hi ${app.full_name},\n\nYour application for ${app.cat_name} is now: ${status}.\n\n` +
+    `Shelter remarks: ${remarks}\n\nPawsitively Yours`;
+  try {
+    await sendMail({ to: app.email, subject, text });
+    db.prepare(
+      `INSERT INTO email_notifications (application_id, recipient_email, type, subject, sent_at)
+       VALUES (?, ?, 'status_update', ?, ?)`
+    ).run(id, app.email, subject, nowManila());
+  } catch (err) {
+    console.error(`Status email to ${app.email} failed:`, err.message);
+  }
+
+  res.json({ message: 'Status updated.', application_id: id, status, remarks });
 });
 
 module.exports = router;
