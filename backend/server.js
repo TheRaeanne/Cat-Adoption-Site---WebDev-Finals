@@ -12,6 +12,7 @@ app.get('/api/health', (req, res) => {
 app.get('/', (req, res) => {
   res.send('Pawsitively Yours API is running');
 });
+app.use('/api/applications', require('./routes/applications'));
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
