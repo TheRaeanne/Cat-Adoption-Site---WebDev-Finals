@@ -8,7 +8,7 @@ import '@fontsource/poppins/500.css'
 import '@fontsource/poppins/600.css'
 import '@fontsource-variable/playfair-display/wght-italic.css'
 import '@fontsource-variable/google-sans'
-import './brandkit.css'
+import './styles.css'
 import './styles.css';
 
 
