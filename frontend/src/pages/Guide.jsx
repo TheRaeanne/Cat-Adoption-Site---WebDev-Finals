@@ -1,0 +1,48 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Icon, Mascot, Paw } from '../components/Art.jsx';
+import { FAQS } from '../data.js';
+
+const PAWS = ['var(--blue)', 'var(--orange)', 'var(--green)', 'var(--cream)', 'var(--red)', 'var(--ink)'];
+
+export default function Guide() {
+  const [open, setOpen] = useState(0);
+  return (
+    <div data-accent="blue">
+      <section className="page-head">
+        <h1 className="blue">Need some <i>Help?</i></h1>
+        <p className="italic">Let us show you how Pawsitively Yours work!</p>
+      </section>
+
+      <h2 className="title blue">GUIDE</h2>
+      <section className="guide">
+        {[['BROWSE', 'blue', 'Find your purr-fect companion! Explore quiet to playful cats from trusted adoption centers across Metro Manila. Your perfect companion might just be a click away.'],
+          ['CONNECT', 'orange', "Found a kitty that stole your heart? Fill out the adoption application and connect directly with their shelter. It's time to say hello and see if you're meant to be!"],
+          ['ADOPT', 'green', 'Ready to make it official? Once your application is approved, get ready to welcome your new furry family member home. More purrs, more cuddles, and a whole lot of love await!']]
+          .map(([t, c, d]) => (
+            <article key={t} className={`guide__card guide__card--${c} hover-lift`}>
+              {/* TODO(art): sleeping cat artwork on card */}
+              <Mascot className="guide__art" />
+              <h3>{t}</h3><p>{d}</p>
+            </article>
+          ))}
+      </section>
+      <div className="paw-row"><Paw size={34} color="#6B5B63" /><Paw size={34} color="#6B5B63" /><Paw size={34} color="#6B5B63" /></div>
+
+      <h2 className="title blue">FAQs</h2>
+      <p className="center-p">Below are some of the frequently asked questions about adoption process, credibility of the partner shelters, and many more! You can also send a question to the Dev team if you have a specific concern you wish to address via the contact page.</p>
+      <section className="faq">
+        {FAQS.map(([q, a], i) => (
+          <div key={q} className={`faq__item ${open === i ? 'open' : ''}`}>
+            <button aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)}>
+              <Paw size={18} color={PAWS[i % PAWS.length]} /><span>{q}</span>
+              <span className="faq__toggle"><Icon name={open === i ? 'close' : 'plus'} size={16} /></span>
+            </button>
+            <div className="faq__a"><p>{a}</p></div>
+          </div>
+        ))}
+      </section>
+      <Link to="/contact" className="btn btn--blue center">Questions for the Devs</Link>
+    </div>
+  );
+}
