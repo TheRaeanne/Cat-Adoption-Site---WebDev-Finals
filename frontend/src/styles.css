@@ -76,8 +76,13 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 20px; }
 .main-nav a.active { border-color: var(--accent); color: var(--accent); font-weight: 600; }
 .dropdown { position: absolute; top: 52px; right: 0; background: var(--bg-surface); border-radius: 14px; box-shadow: var(--shadow); padding: 10px; list-style: none; margin: 0; width: 230px; animation: pop .18s ease-out; }
 .dropdown button { width: 100%; text-align: left; background: none; border: 0; padding: 7px 10px; border-radius: 999px; font-size: .78rem; transition: background .15s; }
-.dropdown button:hover { background: var(--bg-soft); }
-.dropdown .is-blue { background: var(--blue); color: #fff; } .dropdown .is-orange { background: var(--orange); color: #fff; }
+.dropdown button { transition: background .15s, color .15s; }
+.dropdown button:hover,
+.dropdown button:focus-visible {
+  background: color-mix(in srgb, var(--c, var(--blue)) 14%, transparent);
+  color: var(--c, var(--blue));
+  font-weight: 400;
+}
 @keyframes pop { from { opacity: 0; transform: translateY(-6px) scale(.97); } to { opacity: 1; transform: none; } }
 
 /* ===== 6. Footer / back to top ===== */
@@ -368,11 +373,7 @@ main { padding-bottom: 70px; position: relative; z-index: 1; }
 }
 @media (max-width: 520px) { .shelters { grid-template-columns: 1fr; } .stats div { width: auto; flex: 1; } .carousel { grid-template-columns: 36px minmax(0, 1fr) 36px; gap: 6px; } .req__btns { flex-direction: column; align-items: stretch; } }
 
-/* ======================================================================
-   20. ALIGNMENT FIXES FROM LATEST REFERENCES
-   (centered buttons, paw clusters, carousel, cat profile, form, guide,
-   shelter header). Supersedes earlier rules for the same components.
-   ====================================================================== */
+/* 20. ALIGNMENT FIXES FROM LATEST REFERENCES */
 .btn.center { display: flex; width: fit-content; margin: 28px auto; }   /* Learn More / Explore More / Questions for the Devs */
 .photo { position: relative; }
 .chipcap .tag { display: inline-flex; align-items: center; gap: 6px; background: transparent; border: 1.5px solid; }
@@ -433,4 +434,63 @@ main { padding-bottom: 70px; position: relative; z-index: 1; }
 @media (max-width: 700px) {
   .profile { width: 92%; } .profile .back { top: 10px; left: 10px; }
   .profile .cat-chips { justify-content: flex-start; } .req__cat h3 { flex-wrap: wrap; }
+}
+
+/* ======================================================================
+   21. HEADER / NAV / FOOTER FIXES (matches Figma states)
+   ====================================================================== */
+.logo { white-space: nowrap; }
+
+/* Account button: "Sign in" pill -> green profile square when logged in */
+.account-btn { white-space: nowrap; }
+.account-btn__icon { display: none; }
+.account-btn.is-in { width: 46px; padding: 0; border-radius: 18px; justify-content: center; }
+.account-btn.is-in .account-btn__text { display: none; }
+.account-btn.is-in .account-btn__icon { display: grid; }
+
+/* Desktop nav: each link has its own hover (color) and active (color + underline) */
+.main-nav a { display: inline-flex; align-items: center; color: var(--text); }
+.main-nav a:hover,
+.main-nav a.active { color: var(--c, var(--blue)); font-weight: 600; }
+.main-nav a.active { border-color: var(--c, var(--blue)); }
+.nav-label { display: inline-flex; flex-direction: column; align-items: center; }
+.nav-label::after { content: attr(data-label); height: 0; overflow: hidden; visibility: hidden; font-weight: 600; } /* reserves bold width, no jumping */
+.nav-ico { display: none; }
+.dropdown .short { display: none; }
+
+/* Footer: smooth cat-ear shape (SVG strip on top + solid red below) */
+.site-footer__shape {
+  clip-path: none; max-width: none; width: 100%; border-radius: 0;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 300' preserveAspectRatio='none'%3E%3Cpath fill='%23B0292F' d='M0 300V287C15 235 55 190 104 155L180 18Q190 0 203 7L344 77Q500 53 656 77L797 7Q810 0 820 18L896 155C945 190 985 235 1000 287V300Z'/%3E%3C/svg%3E") top / 100% auto no-repeat,
+    linear-gradient(var(--red), var(--red)) bottom / 100% calc(100% - 28vw) no-repeat;
+  padding: 11vw 4% 26px;
+}
+
+/* Mobile */
+@media (max-width: 700px) {
+  .site-header { padding: 14px 16px 0; }
+  .logo { font-size: 1.05rem; gap: 6px; }
+  .logo__mark { width: 34px; height: 34px; }
+  .site-header__actions { gap: 8px; }
+  .site-header__actions .round { width: 34px; height: 34px; border-radius: 50%; }
+  .round--menu { background: var(--red); }
+  .account-btn, .account-btn.is-in {
+    order: 3; width: 34px; height: 34px; padding: 0; border-radius: 50%;
+    justify-content: center; background: transparent; border: 2px solid #8b8b8b; color: #8b8b8b;
+  }
+  .account-btn .account-btn__text { display: none; }
+  .account-btn .account-btn__icon { display: grid; }
+  .account-btn.is-in { border-color: var(--green); color: var(--green); }
+  .dropdown { top: 44px; width: 170px; }
+  .dropdown .long { display: none; } .dropdown .short { display: inline; }
+
+  .main-nav { flex-wrap: nowrap; justify-content: space-between; gap: 0; padding: 16px 4px 8px; }
+  .main-nav a, .main-nav a.active { border: 0; transform: none; padding: 4px; }
+  .nav-label, .nav-me { display: none; }
+  .nav-ico { display: block; width: 32px; height: 32px; object-fit: contain; transition: transform .2s; }
+  .main-nav a:hover .nav-ico, .main-nav a.active .nav-ico { transform: scale(1.18); }
+
+  .site-footer__shape { padding: 13vw 5% 22px; }
+  .socials a { width: 38px; height: 38px; }
 }
