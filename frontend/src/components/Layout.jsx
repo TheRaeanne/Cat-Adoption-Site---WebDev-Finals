@@ -3,28 +3,17 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useApp } from "../AppContext.jsx";
 import { Icon, Logo, Paw } from "./Art.jsx";
 
+// [path, label, hover/active color, icon file name]
 const NAV = [
-  ["/", "Home"],
-  ["/about", "About us"],
-  ["/adoption", "Adoption"],
-  ["/shelter", "Shelter"],
-  ["/guide", "Guide & FAQs"],
-  ["/contact", "Contact us"],
-  ["/account", "Me"],
+  ["/", "Home", "var(--blue)", "home"],
+  ["/about", "About us", "var(--orange)", "about"],
+  ["/adoption", "Adoption", "var(--green)", "adoption"],
+  ["/shelter", "Shelter", "var(--red)", "shelter"],
+  ["/guide", "Guide & FAQs", "var(--text)", "guide"],
+  ["/contact", "Contact us", "var(--red)", "contact"],
+  ["/account", "Me", "var(--orange)", "me"],
 ];
 
-// Active-nav color per page
-const ACCENT = {
-  "/": "var(--blue)",
-  "/about": "var(--orange)",
-  "/adoption": "var(--green)",
-  "/shelter": "var(--red)",
-  "/guide": "var(--text)",
-  "/contact": "var(--red)",
-  "/account": "var(--orange)",
-};
-
-// ===== Header: logo, sign in, menu dropdown, theme toggle, nav =====
 export function Header() {
   const { user, theme, toggleTheme } = useApp();
   const [open, setOpen] = useState(false);
@@ -50,48 +39,50 @@ export function Header() {
     nav(to, { state });
   };
   const items = [
-    ["How this works - Guide and FAQs", () => go("/guide"), "is-blue"],
-    ["My account", () => go("/account"), "is-orange"],
-    ["Find a Cat", () => go("/adoption")],
-    ["Find a Shelter", () => go("/shelter")],
-    ["View bookmarks", () => go("/account", { scroll: "bookmarks" })],
-    [
-      theme === "dark" ? "Enable light mode" : "Enable dark mode",
-      () => {
+    {
+      label: (
+        <>
+          How this works
+          <span className="long"> - Guide and FAQs</span>
+          <span className="short">?</span>
+        </>
+      ),
+      fn: () => go("/guide"),
+      cls: "is-blue",
+    },
+    { label: "My account", fn: () => go("/account"), cls: user ? "is-orange" : "" },
+    { label: "Find a Cat", fn: () => go("/adoption") },
+    { label: "Find a Shelter", fn: () => go("/shelter") },
+    { label: "View bookmarks", fn: () => go("/account", { scroll: "bookmarks" }) },
+    {
+      label: theme === "dark" ? "Enable light mode" : "Enable dark mode",
+      fn: () => {
         toggleTheme();
         setOpen(false);
       },
-    ],
-    ["Contact us", () => go("/contact")],
+    },
+    { label: "Contact us", fn: () => go("/contact") },
   ];
 
   return (
-    <header
-      className="site-header"
-      style={{
-        "--accent": ACCENT["/" + loc.pathname.split("/")[1]] || "var(--blue)",
-      }}
-    >
+    <header className="site-header">
       <div className="site-header__top">
         <Link to="/" aria-label="Pawsitively Yours home">
-          <Logo />
+          <Logo dark={theme === "dark"} />
         </Link>
         <div className="site-header__actions" ref={ref}>
-          {user ? (
-            <Link
-              to="/account"
-              className="pill pill--green pill--icon"
-              aria-label="My account"
-            >
-              <Icon name="user" size={18} />
-            </Link>
-          ) : (
-            <Link to="/account" className="pill pill--green">
-              Sign in
-            </Link>
-          )}
+          <Link
+            to="/account"
+            className={`pill pill--green account-btn${user ? " is-in" : ""}`}
+            aria-label={user ? "My account" : "Sign in"}
+          >
+            <span className="account-btn__text">Sign in</span>
+            <span className="account-btn__icon">
+              <Icon name="user" size={20} />
+            </span>
+          </Link>
           <button
-            className="round round--orange"
+            className="round round--orange round--menu"
             aria-label="Open menu"
             aria-expanded={open}
             onClick={() => setOpen(!open)}
@@ -107,8 +98,8 @@ export function Header() {
           </button>
           {open && (
             <ul className="dropdown" role="menu">
-              {items.map(([label, fn, cls]) => (
-                <li key={label}>
+              {items.map(({ label, fn, cls }, i) => (
+                <li key={i}>
                   <button role="menuitem" className={cls || ""} onClick={fn}>
                     {label}
                   </button>
@@ -119,14 +110,20 @@ export function Header() {
         </div>
       </div>
       <nav className="main-nav" aria-label="Main">
-        {NAV.map(([to, label]) => (
+        {NAV.map(([to, label, color, icon]) => (
           <NavLink
             key={to}
             to={to}
             end={to === "/"}
-            className={({ isActive }) => (isActive ? "active" : "")}
+            style={{ "--c": color }}
+            className={({ isActive }) =>
+              `nav-${icon}${isActive ? " active" : ""}`
+            }
           >
-            {label}
+            <img className="nav-ico" src={`/images/nav/${icon}.svg`} alt="" />
+            <span className="nav-label" data-label={label}>
+              {label}
+            </span>
           </NavLink>
         ))}
       </nav>
