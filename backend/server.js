@@ -7,6 +7,12 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+// Cat photos: serves the front end's image folder at /images/cats/<id>.png
+app.use(
+  '/images/cats',
+  express.static(path.join(__dirname, '..', 'frontend', 'src', 'assets', 'cat-prof-imgs'))
+);
+
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });
 });

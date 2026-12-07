@@ -55,7 +55,8 @@ insertAll('shelters',
 insertAll('cats',
   ['cat_id', 'shelter_id', 'name', 'age_months', 'sex', 'breed', 'color',
    'temperament', 'description', 'photo_url', 'status'],
-  readCsv('cats'));
+  readCsv('cats'),
+  (r) => ({ ...r, photo_url: `/images/cats/${r.cat_id}.png` }));
 
 insertAll('medical_records',
   ['record_id', 'cat_id', 'is_vaccinated', 'is_neutered', 'treatment_notes', 'record_date'],
