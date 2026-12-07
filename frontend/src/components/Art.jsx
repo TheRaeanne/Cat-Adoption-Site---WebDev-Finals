@@ -1,64 +1,193 @@
-// ===== Placeholders for logo + cat artwork =====
-// TODO(art): swap these SVGs for the real logo / mascot / cat images.
-// Pass `src` to <Mascot/> or set `photo` in data.js and the image replaces the placeholder.
+// ===== Image helpers =====
+// Image paths live in src/images.js. Files go in public/images/.
+// <Img> shows the fallback (placeholder) whenever the file is missing.
+import { useEffect, useState } from "react";
+import { IMG, catPhoto } from "../images.js";
 
-const CatSvg = ({ fill = '#6B5B63' }) => (
-  <svg viewBox="0 0 120 110" role="img" aria-label="Cat artwork placeholder" className="art-svg">
-    <path d="M20 40 L24 8 L52 28 Q60 26 68 28 L96 8 L100 40 Q112 62 98 84 Q84 102 60 102 Q36 102 22 84 Q8 62 20 40Z" fill={fill} stroke="#2b2326" strokeWidth="3" strokeLinejoin="round" />
+export function Img({ src, alt = "", className = "", fallback = null }) {
+  const [bad, setBad] = useState(false);
+  useEffect(() => setBad(false), [src]);
+  if (!src || bad) return fallback;
+  return (
+    <img
+      src={src}
+      alt={alt}
+      className={className}
+      onError={() => setBad(true)}
+    />
+  );
+}
+
+const CatSvg = ({ fill = "#6B5B63" }) => (
+  <svg
+    viewBox="0 0 120 110"
+    role="img"
+    aria-label="Cat artwork placeholder"
+    className="art-svg"
+  >
+    <path
+      d="M20 40 L24 8 L52 28 Q60 26 68 28 L96 8 L100 40 Q112 62 98 84 Q84 102 60 102 Q36 102 22 84 Q8 62 20 40Z"
+      fill={fill}
+      stroke="#2b2326"
+      strokeWidth="3"
+      strokeLinejoin="round"
+    />
     <path d="M28 18 L40 28 L30 36Z M92 18 L80 28 L90 36Z" fill="#F7B6BD" />
-    <circle cx="46" cy="58" r="4" fill="#2b2326" /><circle cx="74" cy="58" r="4" fill="#2b2326" />
+    <circle cx="46" cy="58" r="4" fill="#2b2326" />
+    <circle cx="74" cy="58" r="4" fill="#2b2326" />
     <ellipse cx="60" cy="72" rx="8" ry="10" fill="#F7B6BD" />
   </svg>
 );
 
-// Mascot used on hero / headers
-export function Mascot({ className = '', src }) {
-  return src ? <img src={src} alt="" className={className} /> : <div className={`art ${className}`} data-placeholder="mascot"><CatSvg /></div>;
+// Mascot artwork: pass an image path from IMG.mascot (see images.js)
+export function Mascot({ className = "", src }) {
+  return (
+    <div className={`art ${className}`}>
+      <Img src={src} className="art-img" fallback={<CatSvg />} />
+    </div>
+  );
 }
 
 // Logo (header + footer)
 export function Logo({ light = false }) {
   return (
-    <span className={`logo ${light ? 'logo--light' : ''}`}>
-      {/* TODO(art): replace with the real logo mark */}
-      <span className="logo__mark" data-placeholder="logo"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#fff" stroke="#B0292F" strokeWidth="3" /><path d="M10 14 L12 6 L18 11 M30 14 L28 6 L22 11" stroke="#B0292F" strokeWidth="3" fill="none" /><circle cx="15" cy="21" r="2" fill="#B0292F" /><circle cx="25" cy="21" r="2" fill="#B0292F" /></svg></span>
-      <span className="logo__text">Pawsitively <i>Yours</i></span>
+    <span className={`logo ${light ? "logo--light" : ""}`}>
+      {/* IMAGE: IMG.logo -> public/images/brand/logo.png */}
+      <span className="logo__mark">
+        <Img
+          src={IMG.logo}
+          alt=""
+          fallback={
+            <svg viewBox="0 0 40 40">
+              <circle
+                cx="20"
+                cy="20"
+                r="18"
+                fill="#fff"
+                stroke="#B0292F"
+                strokeWidth="3"
+              />
+              <path
+                d="M10 14 L12 6 L18 11 M30 14 L28 6 L22 11"
+                stroke="#B0292F"
+                strokeWidth="3"
+                fill="none"
+              />
+              <circle cx="15" cy="21" r="2" fill="#B0292F" />
+              <circle cx="25" cy="21" r="2" fill="#B0292F" />
+            </svg>
+          }
+        />
+      </span>
+      <span className="logo__text">
+        Pawsitively <i>Yours</i>
+      </span>
     </span>
   );
 }
 
-// Cat photo tile image (background color + silhouette until real photos are added)
-export function CatPhoto({ cat, className = '' }) {
+// Cat photo tile. IMAGE: public/images/cats/<cat-id>.png (see images.js)
+export function CatPhoto({ cat, className = "", n = 1, children }) {
   return (
-    <div className={`photo ${className}`} style={{ background: cat.bg }} data-placeholder="cat-photo">
-      {/* TODO(art): real photo -> cat.photo in data.js */}
-      {cat.photo ? <img src={cat.photo} alt={cat.name} /> : <CatSvg fill="#fff" />}
+    <div className={`photo ${className}`} style={{ background: cat.bg }}>
+      <Img
+        src={catPhoto(cat.id, n)}
+        alt={cat.name}
+        fallback={<CatSvg fill="#fff" />}
+      />
+      {children}
     </div>
   );
 }
 
-export const Paw = ({ color = 'currentColor', size = 18 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill={color} aria-hidden="true">
-    <ellipse cx="6" cy="10" rx="2.3" ry="3" /><ellipse cx="10.5" cy="5.5" rx="2.3" ry="3" />
-    <ellipse cx="15.5" cy="5.5" rx="2.3" ry="3" /><ellipse cx="19.5" cy="10" rx="2.3" ry="3" />
+export const Paw = ({ color = "currentColor", size = 18, stroke }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill={color}
+    stroke={stroke}
+    strokeWidth={stroke ? 1.2 : 0}
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <ellipse cx="6" cy="10" rx="2.3" ry="3" />
+    <ellipse cx="10.5" cy="5.5" rx="2.3" ry="3" />
+    <ellipse cx="15.5" cy="5.5" rx="2.3" ry="3" />
+    <ellipse cx="19.5" cy="10" rx="2.3" ry="3" />
     <path d="M12.5 11c3.5 0 6 3.5 6 6 0 2-1.8 3-3.4 3-1.2 0-1.8-.6-2.6-.6s-1.4.6-2.6.6C8.3 20 6.5 19 6.5 17c0-2.5 2.5-6 6-6z" />
   </svg>
 );
 
+// Three pink paws between the "How This Works" steps
+export const PawCluster = () => (
+  <div className="paw-cluster" aria-hidden="true">
+    {[0, 1, 2].map((i) => (
+      <span key={i}>
+        <Paw size={40} color="var(--paw-pink)" stroke="var(--paw-stroke)" />
+      </span>
+    ))}
+  </div>
+);
+
 export const Icon = ({ name, size = 20 }) => {
-  const p = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' };
+  const p = {
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 2,
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+  };
   const paths = {
-    facebook: <path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z" fill="currentColor" stroke="none" />,
-    mail: <><rect x="3" y="5" width="18" height="14" rx="3" {...p} /><path d="M4 7l8 6 8-6" {...p} /></>,
-    insta: <><rect x="3" y="3" width="18" height="18" rx="5" {...p} /><circle cx="12" cy="12" r="4" {...p} /><circle cx="17.3" cy="6.7" r="1" fill="currentColor" /></>,
-    moon: <path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" fill="currentColor" stroke="none" />,
-    sun: <><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2" {...p} /></>,
+    facebook: (
+      <path
+        d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"
+        fill="currentColor"
+        stroke="none"
+      />
+    ),
+    mail: (
+      <>
+        <rect x="3" y="5" width="18" height="14" rx="3" {...p} />
+        <path d="M4 7l8 6 8-6" {...p} />
+      </>
+    ),
+    insta: (
+      <>
+        <rect x="3" y="3" width="18" height="18" rx="5" {...p} />
+        <circle cx="12" cy="12" r="4" {...p} />
+        <circle cx="17.3" cy="6.7" r="1" fill="currentColor" />
+      </>
+    ),
+    moon: (
+      <path
+        d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"
+        fill="currentColor"
+        stroke="none"
+      />
+    ),
+    sun: (
+      <>
+        <circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none" />
+        <path
+          d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"
+          {...p}
+        />
+      </>
+    ),
     menu: <path d="M4 7h16M4 12h16M4 17h16" {...p} />,
-    bookmark: <path d="M6 3h12v18l-6-4-6 4z" fill="currentColor" stroke="none" />,
+    bookmark: (
+      <path d="M6 3h12v18l-6-4-6 4z" fill="currentColor" stroke="none" />
+    ),
     bookmarkO: <path d="M6 3h12v18l-6-4-6 4z" {...p} />,
     plus: <path d="M12 5v14M5 12h14" {...p} />,
     close: <path d="M6 6l12 12M18 6L6 18" {...p} />,
-    search: <><circle cx="11" cy="11" r="7" {...p} /><path d="M20 20l-4-4" {...p} /></>,
+    search: (
+      <>
+        <circle cx="11" cy="11" r="7" {...p} />
+        <path d="M20 20l-4-4" {...p} />
+      </>
+    ),
     chevron: <path d="M6 9l6 6 6-6" {...p} />,
     left: <path d="M15 5l-7 7 7 7" {...p} />,
     right: <path d="M9 5l7 7-7 7" {...p} />,
@@ -66,8 +195,72 @@ export const Icon = ({ name, size = 20 }) => {
     arrow: <path d="M5 12h14M13 6l6 6-6 6" {...p} />,
     edit: <path d="M4 20h4L19 9l-4-4L4 16v4z" {...p} />,
     trash: <path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13" {...p} />,
-    pin: <><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z" {...p} /><circle cx="12" cy="10" r="2.5" {...p} /></>,
-    user: <><circle cx="12" cy="8" r="4" {...p} /><path d="M4 21c1-5 15-5 16 0" {...p} /></>,
+    pin: (
+      <>
+        <path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z" {...p} />
+        <circle cx="12" cy="10" r="2.5" {...p} />
+      </>
+    ),
+    user: (
+      <>
+        <circle cx="12" cy="8" r="4" {...p} />
+        <path d="M4 21c1-5 15-5 16 0" {...p} />
+      </>
+    ),
+    cake: (
+      <>
+        <rect x="4" y="12" width="16" height="8" rx="2" {...p} />
+        <path d="M4 16c3 2 5-2 8 0s5-2 8 0M12 12V8M12 4.5v1" {...p} />
+      </>
+    ),
+    venus: (
+      <>
+        <circle cx="12" cy="9" r="5" {...p} />
+        <path d="M12 14v8M8.5 18h7" {...p} />
+      </>
+    ),
+    mars: (
+      <>
+        <circle cx="10" cy="14" r="5" {...p} />
+        <path d="M14 10l6-6M14.5 4H20v5.5" {...p} />
+      </>
+    ),
+    syringe: (
+      <path
+        d="M15 3l6 6M13 5l6 6M11 7l6 6-7 7-6-6zM8 16l-5 5M10 12l2 2"
+        {...p}
+      />
+    ),
+    neuter: (
+      <>
+        <circle cx="12" cy="15" r="5" {...p} />
+        <path d="M12 10V3" {...p} />
+      </>
+    ),
+    home: (
+      <>
+        <path d="M4 11l8-7 8 7v9H4z" {...p} />
+        <path
+          d="M12 17c-2-1.4-3-2.3-3-3.4a1.6 1.6 0 0 1 3-.7 1.6 1.6 0 0 1 3 .7c0 1.1-1 2-3 3.4z"
+          fill="currentColor"
+          stroke="none"
+        />
+      </>
+    ),
+    bookmarkHeart: (
+      <>
+        <path d="M5 2h14v20l-7-5-7 5z" fill="currentColor" stroke="none" />
+        <path
+          d="M12 12.5c-2.4-1.6-3.4-2.7-3.4-4a1.9 1.9 0 0 1 3.4-1.2 1.9 1.9 0 0 1 3.4 1.2c0 1.3-1 2.4-3.4 4z"
+          fill="#fff"
+          stroke="none"
+        />
+      </>
+    ),
   };
-  return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">{paths[name]}</svg>;
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      {paths[name]}
+    </svg>
+  );
 };
