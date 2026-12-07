@@ -8,9 +8,9 @@ const NAV = [
   ["/", "Home", "var(--blue)", "home"],
   ["/about", "About us", "var(--orange)", "about"],
   ["/adoption", "Adoption", "var(--green)", "adoption"],
-  ["/shelter", "Shelter", "var(--red)", "shelter"],
+  ["/shelter", "Shelter", "var(--red)", "Shelter"],
   ["/guide", "Guide & FAQs", "var(--text)", "guide"],
-  ["/contact", "Contact us", "var(--red)", "contact"],
+  ["/contact", "Contact us", "var(--red)", "contacts"],
   ["/account", "Me", "var(--orange)", "me"],
 ];
 
@@ -38,37 +38,38 @@ export function Header() {
     setOpen(false);
     nav(to, { state });
   };
-  const items = [
-    {
-      label: (
-        <>
-          How this works
-          <span className="long"> - Guide and FAQs</span>
-          <span className="short">?</span>
-        </>
-      ),
-      fn: () => go("/guide"),
-      cls: "is-blue",
+ const items = [
+  {
+    label: (
+      <>
+        How this works
+        <span className="long"> - Guide and FAQs</span>
+        <span className="short">?</span>
+      </>
+    ),
+    fn: () => go("/guide"),
+    c: "var(--blue)",
+  },
+  { label: "My account", fn: () => go("/account"), c: "var(--orange)" },
+  { label: "Find a Cat", fn: () => go("/adoption"), c: "var(--green)" },
+  { label: "Find a Shelter", fn: () => go("/shelter"), c: "var(--red)" },
+  { label: "View bookmarks", fn: () => go("/account", { scroll: "bookmarks" }), c: "var(--blue)" },
+  {
+    label: theme === "dark" ? "Enable light mode" : "Enable dark mode",
+    fn: () => {
+      toggleTheme();
+      setOpen(false);
     },
-    { label: "My account", fn: () => go("/account"), cls: user ? "is-orange" : "" },
-    { label: "Find a Cat", fn: () => go("/adoption") },
-    { label: "Find a Shelter", fn: () => go("/shelter") },
-    { label: "View bookmarks", fn: () => go("/account", { scroll: "bookmarks" }) },
-    {
-      label: theme === "dark" ? "Enable light mode" : "Enable dark mode",
-      fn: () => {
-        toggleTheme();
-        setOpen(false);
-      },
-    },
-    { label: "Contact us", fn: () => go("/contact") },
-  ];
+    c: "var(--orange)",
+  },
+  { label: "Contact us", fn: () => go("/contact"), c: "var(--red)" },
+];
 
   return (
     <header className="site-header">
       <div className="site-header__top">
         <Link to="/" aria-label="Pawsitively Yours home">
-          <Logo dark={theme === "dark"} />
+          <Logo />
         </Link>
         <div className="site-header__actions" ref={ref}>
           <Link
@@ -98,13 +99,13 @@ export function Header() {
           </button>
           {open && (
             <ul className="dropdown" role="menu">
-              {items.map(({ label, fn, cls }, i) => (
-                <li key={i}>
-                  <button role="menuitem" className={cls || ""} onClick={fn}>
-                    {label}
-                  </button>
-                </li>
-              ))}
+              {items.map(({ label, fn, c }, i) => (
+                  <li key={i}>
+                    <button role="menuitem" style={{ "--c": c }} onClick={fn}>
+                      {label}
+                    </button>
+                  </li>
+                ))}
             </ul>
           )}
         </div>
@@ -120,7 +121,7 @@ export function Header() {
               `nav-${icon}${isActive ? " active" : ""}`
             }
           >
-            <img className="nav-ico" src={`/images/nav/${icon}.svg`} alt="" />
+            <img className="nav-ico" src={`${import.meta.env.BASE_URL}images/mobile-icon/${ icon === "guide" && theme === "dark" ? "guide-darkmode" : icon}.svg`} alt=""/>
             <span className="nav-label" data-label={label}>
               {label}
             </span>
@@ -137,7 +138,7 @@ export function Footer() {
     <footer className="site-footer">
       <div className="site-footer__shape">
         <Logo light />
-        <p>Follow us on our offical social platforms</p>
+        <p>Follow us on our official social platforms</p>
         <div className="socials">
           <a href="https://facebook.com" aria-label="Facebook">
             <Icon name="facebook" size={30} />
