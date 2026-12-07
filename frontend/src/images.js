@@ -5,19 +5,34 @@
 // To rename a file, just edit its path in this file (nothing else).
 // ======================================================================
 const B = `${import.meta.env.BASE_URL}images/`;
-const EXT = 'png'; // extension for cat photos + shelter images (change to jpg/webp if needed)
+const EXT = 'png';
+
+// Pick the right file for the current theme.
+// Plain strings (single-mode images) are returned unchanged.
+export const themed = (entry, theme) =>
+  entry && typeof entry === 'object' ? entry[theme === 'dark' ? 'dark' : 'light'] : entry;
+
+// Build a { light, dark } pair from a base name
+const pair = (folder, name) => ({
+  light: `${B}${folder}/${name}-lightmode.svg`,
+  dark: `${B}${folder}/${name}-darkmode.svg`,
+});
 
 export const IMG = {
-  // Logo mark (header + footer)            -> public/images/brand/logo.png
-  logo: `${B}brand/logo.png`,
+  logo: pair('brand', 'logo'),
 
-  // Mascot artwork
   mascot: {
-    hero: `${B}mascot/hero.png`,            // Home hero (big cat on the right)
-    about: `${B}mascot/about.png`,          // About page (cat peeking over red card)
-    shelter: `${B}mascot/shelter.png`,      // Shelter page (cat peeking over banner)
-    success: `${B}mascot/request-sent.png`, // "Request Form Sent!" page
-    auth: `${B}mascot/auth.png`,            // Sign up / Log in card
+    hero: pair('mascot', 'Home'),
+    about: pair('mascot', 'Peek'),
+    shelter: pair('mascot', 'Peek'),
+    success: {
+      light: `${B}mascot/Paw-black.svg`,
+      dark: `${B}mascot/Paw-white.svg`,
+    },
+    auth: {
+      light: `${B}mascot/Paw-black.svg`,
+      dark: `${B}mascot/Paw-white.svg`,
+    },
   },
 
   // About page photo next to "Connecting you to your paw-rtner!"
