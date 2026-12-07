@@ -24,6 +24,7 @@ app.use('/api/cats', require('./routes/cats'));
 app.use('/api/shelters', require('./routes/shelters'));
 app.use('/api/faqs', require('./routes/faqs'));
 app.use('/api/auth', require('./routes/auth'));
+app.use('/api/contact', require('./routes/contact'));
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));

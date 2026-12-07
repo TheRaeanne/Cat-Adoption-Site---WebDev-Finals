@@ -12,8 +12,7 @@ const transporter = live
   : null;
 
 // If EMAIL_OVERRIDE is set, every email goes there instead of the real recipient.
-// This protects the real shelters from test emails while we develop.
-async function sendMail({ to, subject, text }) {
+async function sendMail({ to, subject, text, replyTo }) {
   const actualTo = process.env.EMAIL_OVERRIDE || to;
 
   if (!transporter) {
@@ -26,6 +25,7 @@ async function sendMail({ to, subject, text }) {
     to: actualTo,
     subject,
     text,
+    ...(replyTo ? { replyTo } : {}),
   });
   return { sent: true, dryRun: false };
 }
