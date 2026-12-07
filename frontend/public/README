@@ -1,0 +1,3 @@
+NOTE: This is the repository for the images used in the site.
+A missing file just shows a placeholder.
+Images are default to .png (change EXT in src/images.js for jpg/webp).
