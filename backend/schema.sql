@@ -7,6 +7,7 @@ DROP TABLE IF EXISTS medical_records;
 DROP TABLE IF EXISTS cats;
 DROP TABLE IF EXISTS shelters;
 DROP TABLE IF EXISTS faqs;
+DROP TABLE IF EXISTS contact_messages;
 PRAGMA foreign_keys = ON;
 
 CREATE TABLE shelters (
@@ -86,6 +87,16 @@ CREATE TABLE faqs (
   question TEXT NOT NULL,
   answer   TEXT NOT NULL,
   category TEXT
+);
+
+CREATE TABLE contact_messages (
+  message_id INTEGER PRIMARY KEY,
+  name       TEXT NOT NULL,
+  email      TEXT NOT NULL,
+  subject    TEXT,
+  message    TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  email_sent INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE INDEX idx_cats_shelter ON cats(shelter_id);
