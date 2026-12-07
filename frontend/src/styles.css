@@ -83,6 +83,13 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 20px; }
 .main-nav a.active { border-color: var(--accent); color: var(--accent); font-weight: 600; }
 .dropdown { position: absolute; top: 52px; right: 0; background: var(--bg-surface); border-radius: 14px; box-shadow: var(--shadow); padding: 10px; list-style: none; margin: 0; width: 230px; animation: pop .18s ease-out; }
 .dropdown button { width: 100%; text-align: left; background: none; border: 0; padding: 7px 10px; border-radius: 999px; font-size: .78rem; transition: background .15s; }
+.dropdown button { transition: background .15s, color .15s; }
+.dropdown button:hover,
+.dropdown button:focus-visible {
+  background: color-mix(in srgb, var(--c, var(--blue)) 14%, transparent);
+  color: var(--c, var(--blue));
+  font-weight: 400;
+}
 .dropdown button:hover { background: var(--bg-soft); }
 .dropdown .is-blue { background: var(--blue); color: #fff; } .dropdown .is-orange { background: var(--orange); color: #fff; }
 .site-header__actions .round { width: 46px; height: 42px; border-radius: 18px; }

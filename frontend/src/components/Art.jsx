@@ -2,7 +2,8 @@
 // Image paths live in src/images.js. Files go in public/images/.
 // <Img> shows the fallback (placeholder) whenever the file is missing.
 import { useEffect, useState } from "react";
-import { IMG, catPhoto } from "../images.js";
+import { IMG, catPhoto, themed } from "../images.js";
+import { useApp } from "../AppContext.jsx";
 
 export function Img({ src, alt = "", className = "", fallback = null }) {
   const [bad, setBad] = useState(false);
@@ -39,40 +40,27 @@ const CatSvg = ({ fill = "#6B5B63" }) => (
   </svg>
 );
 
-// Mascot artwork: pass an image path from IMG.mascot (see images.js)
 export function Mascot({ className = "", src }) {
+  const { theme } = useApp();
   return (
     <div className={`art ${className}`}>
-      <Img src={src} className="art-img" fallback={<CatSvg />} />
+      <Img src={themed(src, theme)} className="art-img" fallback={<CatSvg />} />
     </div>
   );
 }
 
-// Logo (header + footer)
 export function Logo({ light = false }) {
+  const { theme } = useApp();
   return (
     <span className={`logo ${light ? "logo--light" : ""}`}>
-      {/* IMAGE: IMG.logo -> public/images/brand/logo.png */}
       <span className="logo__mark">
         <Img
-          src={IMG.logo}
+          src={themed(IMG.logo, theme)}
           alt=""
           fallback={
             <svg viewBox="0 0 40 40">
-              <circle
-                cx="20"
-                cy="20"
-                r="18"
-                fill="#fff"
-                stroke="#B0292F"
-                strokeWidth="3"
-              />
-              <path
-                d="M10 14 L12 6 L18 11 M30 14 L28 6 L22 11"
-                stroke="#B0292F"
-                strokeWidth="3"
-                fill="none"
-              />
+              <circle cx="20" cy="20" r="18" fill="#fff" stroke="#B0292F" strokeWidth="3" />
+              <path d="M10 14 L12 6 L18 11 M30 14 L28 6 L22 11" stroke="#B0292F" strokeWidth="3" fill="none" />
               <circle cx="15" cy="21" r="2" fill="#B0292F" />
               <circle cx="25" cy="21" r="2" fill="#B0292F" />
             </svg>
