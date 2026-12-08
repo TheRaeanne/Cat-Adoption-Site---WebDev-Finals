@@ -1,7 +1,7 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../AppContext.jsx';
-import { CatPhoto, Icon, Img, Mascot, PawCluster } from '../components/Art.jsx';
+import { CatPhoto, DragMarquee, Icon, Img, Mascot, PawCluster } from '../components/Art.jsx';
 import { IMG, shelterLogo } from '../images.js';
 import { PARTNERS, REVIEWS, getCat } from '../data.js';
 
@@ -25,7 +25,54 @@ const STEPS = [
 
 export default function Home() {
   const { user } = useApp();
-  const [page, setPage] = useState(0); // carousel: 0 or 1
+    // ----- Cat carousel: scroll-snap + mouse drag -----
+  const track = useRef(null);
+  const drag = useRef({ down: false, x: 0, left: 0, moved: 0 });
+  const [page, setPage] = useState(0);
+  const [pages, setPages] = useState(2);
+
+  const sync = () => {
+    const el = track.current;
+    if (!el) return;
+    const n = Math.max(1, Math.round(el.scrollWidth / el.clientWidth));
+    setPages(n);
+    const atEnd = el.scrollLeft >= el.scrollWidth - el.clientWidth - 4;
+    setPage(atEnd ? n - 1 : Math.round(el.scrollLeft / el.clientWidth));
+  };
+  useEffect(() => {
+    sync();
+    window.addEventListener('resize', sync);
+    return () => window.removeEventListener('resize', sync);
+  }, []);
+
+  const goTo = (i) => track.current?.scrollTo({ left: i * track.current.clientWidth, behavior: 'smooth' });
+
+  const onDown = (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return; // touch scrolls natively
+    drag.current = { down: true, x: e.clientX, left: track.current.scrollLeft, moved: 0 };
+  };
+  const onMove = (e) => {
+    const d = drag.current;
+    if (!d.down) return;
+    const dx = e.clientX - d.x;
+    d.moved = Math.max(d.moved, Math.abs(dx));
+    if (d.moved > 6) {
+      track.current.classList.add('is-drag');
+      track.current.scrollLeft = d.left - dx;
+    }
+  };
+  const onUp = () => {
+    const d = drag.current;
+    if (!d.down) return;
+    d.down = false;
+    const el = track.current;
+    el.classList.remove('is-drag');
+    if (d.moved > 6) {
+      const snap = [...el.children].reduce((a, c) =>
+        Math.abs(c.offsetLeft - el.scrollLeft) < Math.abs(a.offsetLeft - el.scrollLeft) ? c : a);
+      el.scrollTo({ left: snap.offsetLeft, behavior: 'smooth' });
+    }
+  };
 
   return (
     <>
@@ -40,7 +87,7 @@ export default function Home() {
             <div><b>160+</b><span>Cats rescued.</span></div>
           </div>
           <div className="hero__cta">
-            <Link to="/account" className="btn btn--orange">{user ? `Welcome, ${user.name.split(' ')[0]}!` : 'Register and make an account!'}</Link>
+            <Link to="/account" className="btn btn--orange"> {user ? `Welcome, ${user.name.split(' ')[0]}!` : <>Register <span className="hide-sm">and make </span>an account!</>}</Link>
             <Link to="/about" className="btn btn--red">Get to know us!</Link>
           </div>
         </div>
