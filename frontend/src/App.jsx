@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
-import { BackToTop, Footer, Header } from './components/Layout.jsx';
+import { BackToTop, Footer, Header, ScrollReveal } from './components/Layout.jsx';   // 1. add ScrollReveal
 import Home from './pages/Home.jsx';
 import About from './pages/About.jsx';
 import Adoption from './pages/Adoption.jsx';
@@ -19,11 +19,12 @@ function ScrollTop() {
 }
 
 export default function App() {
+  const { pathname } = useLocation();                                                
   return (
     <>
       <ScrollTop />
       <Header />
-      <main>
+      <main key={pathname} className="page-enter">                                   
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
@@ -39,6 +40,7 @@ export default function App() {
       </main>
       <Footer />
       <BackToTop />
+      <ScrollReveal />                                                               
     </>
   );
 }

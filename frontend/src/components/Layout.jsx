@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from "react";
-import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useApp } from "../AppContext.jsx";
 import { Icon, Logo, Paw } from "./Art.jsx";
 
@@ -189,4 +188,62 @@ export function BackToTop() {
       <Icon name="up" />
     </button>
   );
+}
+
+// ===== Scroll reveal: auto-tags common elements on every page =====
+const AUTO_REVEAL = [
+  ".page-head", ".about-hero", ".title", ".sub", ".center-h", ".center-p", ".band",
+  ".red-card", ".about-connect__row", ".pill-title", ".vmg__card", ".team__member",
+  ".searchbar", ".cat-card", ".profile", ".note", ".req", ".sent",
+  ".guide__card", ".faq__item", ".shelter-card", ".contact > *",
+  ".auth", ".idcard", ".pd", ".pets", ".panel", ".step", ".btn.center",
+].map((s) => `main ${s}`).join(", ");
+
+// never animate these (moving tracks, popups) or anything inside .no-reveal
+const SKIP = ".drag-marquee, .marquee, .carousel__row, .dropdown, .modal, .overlay, .filter-panel, .no-reveal";
+
+export function ScrollReveal() {
+  const { pathname } = useLocation();
+
+  useLayoutEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+      }),
+      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+    );
+
+    // add .reveal to matching elements, staggering siblings
+    const tag = (root) => {
+      const found = [
+        ...(root.matches?.(AUTO_REVEAL) ? [root] : []),
+        ...(root.querySelectorAll?.(AUTO_REVEAL) ?? []),
+      ];
+      const counts = new Map();
+      found.forEach((el) => {
+        if (el.classList.contains("reveal") || el.closest(SKIP) || el.parentElement?.closest(".reveal")) return;
+        const n = counts.get(el.parentElement) ?? 0;
+        counts.set(el.parentElement, n + 1);
+        el.style.setProperty("--d", `${Math.min(n, 5) * 90}ms`);
+        el.classList.add("reveal");
+      });
+    };
+
+    const prepare = (root) => {
+      tag(root);
+      if (root.matches?.(".reveal:not(.in)")) io.observe(root);
+      root.querySelectorAll?.(".reveal:not(.in)").forEach((el) => io.observe(el));
+    };
+
+    prepare(document);
+    // new routes and re-rendered feeds add nodes later
+    const mo = new MutationObserver((muts) =>
+      muts.forEach((m) => m.addedNodes.forEach((n) => n.nodeType === 1 && prepare(n)))
+    );
+    mo.observe(document.body, { childList: true, subtree: true });
+
+    return () => { io.disconnect(); mo.disconnect(); };
+  }, [pathname]);
+
+  return null;
 }

@@ -1,7 +1,7 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../AppContext.jsx';
-import { CatPhoto, Icon, Img, Mascot, PawCluster } from '../components/Art.jsx';
+import { CatPhoto, DragMarquee, Icon, Img, Mascot, PawCluster } from '../components/Art.jsx';
 import { IMG, shelterLogo } from '../images.js';
 import { PARTNERS, REVIEWS, getCat } from '../data.js';
 
@@ -25,7 +25,54 @@ const STEPS = [
 
 export default function Home() {
   const { user } = useApp();
-  const [page, setPage] = useState(0); // carousel: 0 or 1
+    // ----- Cat carousel: scroll-snap + mouse drag -----
+  const track = useRef(null);
+  const drag = useRef({ down: false, x: 0, left: 0, moved: 0 });
+  const [page, setPage] = useState(0);
+  const [pages, setPages] = useState(2);
+
+  const sync = () => {
+    const el = track.current;
+    if (!el) return;
+    const n = Math.max(1, Math.round(el.scrollWidth / el.clientWidth));
+    setPages(n);
+    const atEnd = el.scrollLeft >= el.scrollWidth - el.clientWidth - 4;
+    setPage(atEnd ? n - 1 : Math.round(el.scrollLeft / el.clientWidth));
+  };
+  useEffect(() => {
+    sync();
+    window.addEventListener('resize', sync);
+    return () => window.removeEventListener('resize', sync);
+  }, []);
+
+  const goTo = (i) => track.current?.scrollTo({ left: i * track.current.clientWidth, behavior: 'smooth' });
+
+  const onDown = (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return; // touch scrolls natively
+    drag.current = { down: true, x: e.clientX, left: track.current.scrollLeft, moved: 0 };
+  };
+  const onMove = (e) => {
+    const d = drag.current;
+    if (!d.down) return;
+    const dx = e.clientX - d.x;
+    d.moved = Math.max(d.moved, Math.abs(dx));
+    if (d.moved > 6) {
+      track.current.classList.add('is-drag');
+      track.current.scrollLeft = d.left - dx;
+    }
+  };
+  const onUp = () => {
+    const d = drag.current;
+    if (!d.down) return;
+    d.down = false;
+    const el = track.current;
+    el.classList.remove('is-drag');
+    if (d.moved > 6) {
+      const snap = [...el.children].reduce((a, c) =>
+        Math.abs(c.offsetLeft - el.scrollLeft) < Math.abs(a.offsetLeft - el.scrollLeft) ? c : a);
+      el.scrollTo({ left: snap.offsetLeft, behavior: 'smooth' });
+    }
+  };
 
   return (
     <>
@@ -40,7 +87,7 @@ export default function Home() {
             <div><b>160+</b><span>Cats rescued.</span></div>
           </div>
           <div className="hero__cta">
-            <Link to="/account" className="btn btn--orange">{user ? `Welcome, ${user.name.split(' ')[0]}!` : 'Register and make an account!'}</Link>
+            <Link to="/account" className="btn btn--orange"> {user ? `Welcome, ${user.name.split(' ')[0]}!` : <>Register <span className="hide-sm">and make </span>an account!</>}</Link>
             <Link to="/about" className="btn btn--red">Get to know us!</Link>
           </div>
         </div>
@@ -49,7 +96,7 @@ export default function Home() {
       </section>
 
       {/* Trusted paw-rtners (marquee) */}
-      <section className="band" aria-label="Trusted partners">
+      <section className="band reveal" aria-label="Trusted partners">        
         <h2>TRUSTED PAW-RTNERS</h2>
         <div className="marquee"><div className="marquee__track">
           {[...PARTNERS, ...PARTNERS].map((p, i) => (
@@ -63,21 +110,25 @@ export default function Home() {
 
       {/* How this works */}
       <section className="section">
-        <h2 className="title">How This Works</h2>
-        <p className="sub">Divided into three easy steps!</p>
+        <div className="reveal">
+          <h2 className="title">How This Works</h2>
+          <p className="sub">Divided into three easy steps!</p>
+        </div>
         <div className="steps">
           {STEPS.map(([t, d], i) => (
             <Fragment key={t}>
-              <article className="step"><h3>{t}</h3><p>{d}</p></article>
+              <div className="reveal" style={{ '--d': `${i * 140}ms` }}>
+                <article className="step"><h3>{t}</h3><p>{d}</p></article>
+              </div>
               {i < 2 && <PawCluster />}
             </Fragment>
           ))}
         </div>
-        <Link to="/guide" className="btn btn--green center">Learn More</Link>
+        <div className="reveal"><Link to="/guide" className="btn btn--green center">Learn More</Link></div>
       </section>
 
       {/* Find your purr-rtner carousel */}
-      <section className="section panel">
+      <section className="section panel reveal">
         <h2 className="title">Find Your Purr-rtner</h2>
         <p className="sub">They all wish a forever home</p>
         <div className="carousel">
@@ -100,18 +151,22 @@ export default function Home() {
 
       {/* Reviews (full-width marquee) */}
       <section className="section">
-        <h2 className="title">What Pawparents Say</h2>
-        <p className="sub plain">Hear it straight from our happy pawrents who found their purr-fect companions through us</p>
-        <div className="marquee marquee--slow bleed"><div className="marquee__track">
-          {[...REVIEWS, ...REVIEWS].map((r, i) => (
-            <figure key={i} className="review hover-lift">
-              <div className="stars" aria-label="5 stars">★★★★★</div>
-              <blockquote>“{r.t}”</blockquote>
-              <figcaption><span className="avatar">{r.n[0]}</span>{r.n}</figcaption>
-            </figure>
-          ))}
-        </div></div>
-      </section>
+        <div className="reveal">
+          <h2 className="title">What Pawparents Say</h2>
+          <p className="sub plain">Hear it straight from our happy pawrents who found their purr-fect companions through us</p>
+        </div>
+        <div className="reveal" style={{ '--d': '150ms' }}>
+          <div className="marquee marquee--slow bleed"><div className="marquee__track">
+            {[...REVIEWS, ...REVIEWS].map((r, i) => (
+              <figure key={i} className="review hover-lift">
+                <div className="stars" aria-label="5 stars">★★★★★</div>
+                <blockquote>“{r.t}”</blockquote>
+                <figcaption><span className="avatar">{r.n[0]}</span>{r.n}</figcaption>
+              </figure>
+            ))}
+          </div></div>
+        </div>
+        </section>
     </>
   );
 }

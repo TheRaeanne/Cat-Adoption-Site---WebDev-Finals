@@ -1,9 +1,74 @@
 // ===== Image helpers =====
 // Image paths live in src/images.js. Files go in public/images/.
 // <Img> shows the fallback (placeholder) whenever the file is missing.
-import { useEffect, useState } from "react";
+import { Children, useEffect, useRef, useState } from "react";
 import { IMG, catPhoto, themed } from "../images.js";
 import { useApp } from "../AppContext.jsx";
+
+//for draggable carousels
+export function DragMarquee({ children, speed = 40, className = "" }) {
+  const wrap = useRef(null);
+  const track = useRef(null);
+  const s = useRef({ x: 0, drag: false, hover: false, startX: 0, startPos: 0, moved: 0, captured: false });
+  const count = Children.count(children);
+
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf;
+    let last = performance.now();
+    const loop = (now) => {
+      const st = s.current;
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      const el = track.current;
+      const half = el.children[count]?.offsetLeft ?? 0; // where the 2nd copy starts
+      if (!st.drag && !st.hover && !reduce) st.x -= speed * dt;
+      if (half) st.x = -(((-st.x % half) + half) % half); // seamless wrap
+      el.style.transform = `translate3d(${st.x}px,0,0)`;
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [count, speed]);
+
+  const down = (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    Object.assign(s.current, { drag: true, startX: e.clientX, startPos: s.current.x, moved: 0, captured: false });
+  };
+  const move = (e) => {
+    const st = s.current;
+    if (!st.drag) return;
+    const dx = e.clientX - st.startX;
+    st.moved = Math.max(st.moved, Math.abs(dx));
+    if (!st.captured && st.moved > 6) {
+      wrap.current.setPointerCapture(e.pointerId);
+      wrap.current.classList.add("is-drag");
+      st.captured = true;
+    }
+    if (st.captured) st.x = st.startPos + dx;
+  };
+  const up = () => {
+    s.current.drag = false;
+    wrap.current?.classList.remove("is-drag");
+  };
+
+  return (
+    <div
+      ref={wrap}
+      className={`drag-marquee ${className}`}
+      onPointerDown={down}
+      onPointerMove={move}
+      onPointerUp={up}
+      onPointerCancel={up}
+      onPointerEnter={(e) => { if (e.pointerType === "mouse") s.current.hover = true; }}
+      onPointerLeave={() => { s.current.hover = false; }}
+      onClickCapture={(e) => { if (s.current.moved > 6) { e.preventDefault(); e.stopPropagation(); } }}
+      onDragStart={(e) => e.preventDefault()}
+    >
+      <div ref={track} className="drag-marquee__track">{children}{children}</div>
+    </div>
+  );
+}
 
 export function Img({ src, alt = "", className = "", fallback = null }) {
   const [bad, setBad] = useState(false);
@@ -112,7 +177,12 @@ export const PawCluster = () => (
   <div className="paw-cluster" aria-hidden="true">
     {[0, 1, 2].map((i) => (
       <span key={i}>
-        <Paw size={40} color="var(--paw-pink)" stroke="var(--paw-stroke)" />
+        <Img
+          src={IMG.paw}
+          alt=""
+          className="art-img"
+          fallback={<Paw size={40} color="var(--paw-pink)" stroke="var(--paw-stroke)" />}
+        />
       </span>
     ))}
   </div>

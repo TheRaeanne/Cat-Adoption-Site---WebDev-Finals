@@ -20,6 +20,7 @@ const pair = (folder, name) => ({
 
 export const IMG = {
   logo: pair('brand', 'logo'),
+  paw: `${B}mascot/Paw-black.svg`,   // change to your actual paw file name 
 
   mascot: {
     hero: pair('mascot', 'Home'),
