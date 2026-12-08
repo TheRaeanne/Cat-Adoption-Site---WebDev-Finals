@@ -49,7 +49,7 @@ export default function Home() {
       </section>
 
       {/* Trusted paw-rtners (marquee) */}
-      <section className="band" aria-label="Trusted partners">
+      <section className="band reveal" aria-label="Trusted partners">        
         <h2>TRUSTED PAW-RTNERS</h2>
         <div className="marquee"><div className="marquee__track">
           {[...PARTNERS, ...PARTNERS].map((p, i) => (
@@ -63,21 +63,25 @@ export default function Home() {
 
       {/* How this works */}
       <section className="section">
-        <h2 className="title">How This Works</h2>
-        <p className="sub">Divided into three easy steps!</p>
+        <div className="reveal">
+          <h2 className="title">How This Works</h2>
+          <p className="sub">Divided into three easy steps!</p>
+        </div>
         <div className="steps">
           {STEPS.map(([t, d], i) => (
             <Fragment key={t}>
-              <article className="step"><h3>{t}</h3><p>{d}</p></article>
+              <div className="reveal" style={{ '--d': `${i * 140}ms` }}>
+                <article className="step"><h3>{t}</h3><p>{d}</p></article>
+              </div>
               {i < 2 && <PawCluster />}
             </Fragment>
           ))}
         </div>
-        <Link to="/guide" className="btn btn--green center">Learn More</Link>
+        <div className="reveal"><Link to="/guide" className="btn btn--green center">Learn More</Link></div>
       </section>
 
       {/* Find your purr-rtner carousel */}
-      <section className="section panel">
+      <section className="section panel reveal">
         <h2 className="title">Find Your Purr-rtner</h2>
         <p className="sub">They all wish a forever home</p>
         <div className="carousel">
@@ -100,18 +104,22 @@ export default function Home() {
 
       {/* Reviews (full-width marquee) */}
       <section className="section">
-        <h2 className="title">What Pawparents Say</h2>
-        <p className="sub plain">Hear it straight from our happy pawrents who found their purr-fect companions through us</p>
-        <div className="marquee marquee--slow bleed"><div className="marquee__track">
-          {[...REVIEWS, ...REVIEWS].map((r, i) => (
-            <figure key={i} className="review hover-lift">
-              <div className="stars" aria-label="5 stars">★★★★★</div>
-              <blockquote>“{r.t}”</blockquote>
-              <figcaption><span className="avatar">{r.n[0]}</span>{r.n}</figcaption>
-            </figure>
-          ))}
-        </div></div>
-      </section>
+        <div className="reveal">
+          <h2 className="title">What Pawparents Say</h2>
+          <p className="sub plain">Hear it straight from our happy pawrents who found their purr-fect companions through us</p>
+        </div>
+        <div className="reveal" style={{ '--d': '150ms' }}>
+          <div className="marquee marquee--slow bleed"><div className="marquee__track">
+            {[...REVIEWS, ...REVIEWS].map((r, i) => (
+              <figure key={i} className="review hover-lift">
+                <div className="stars" aria-label="5 stars">★★★★★</div>
+                <blockquote>“{r.t}”</blockquote>
+                <figcaption><span className="avatar">{r.n[0]}</span>{r.n}</figcaption>
+              </figure>
+            ))}
+          </div></div>
+        </div>
+        </section>
     </>
   );
 }
