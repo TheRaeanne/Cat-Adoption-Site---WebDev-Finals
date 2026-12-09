@@ -312,11 +312,14 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 20px; }
 
 /* ===== 14. Shelter feed ===== */
 .shelter-head { text-align: center; padding-top: 20px; } .shelter-head__band { background: var(--bg-soft); margin: 0 calc(50% - 50vw); padding: 70px 20px 14px; } .shelter-head h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 0; } .shelter-head p { margin: 0; font-size: .75rem; }
-.shelters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; margin-top: 40px; transition: filter .3s; } .is-blurred .shelters, .is-blurred .shelter-head { filter: blur(6px); }
+.shelters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; margin-top: 40px; transition: filter .3s; } .is-blurred .shelters { filter: blur(6px); }
 .shelter-card { position: relative; border: 0; border-radius: 14px; padding: 14px; text-align: left; color: #333; box-shadow: var(--shadow); } .shelter-card h3 { font-size: .9rem; margin: 8px 0 0; } .shelter-card small { color: #777; font-size: .65rem; } .shelter-card p { font-size: .68rem; margin: 6px 0 14px; }
 .shelter-card__logo { width: 34px; height: 34px; border-radius: 50%; background: var(--green); color: #fff; display: inline-grid; place-items: center; font: 600 .7rem var(--f-head); } .go { position: absolute; right: 12px; bottom: 10px; transition: transform .2s; } .shelter-card:hover .go { transform: translateX(5px); }
-.overlay { position: fixed; inset: 0; background: rgba(37, 35, 35, .35); display: grid; place-items: center; z-index: 60; animation: fade .25s; padding: 16px; } .modal { width: min(560px, 100%); max-height: 90vh; overflow: auto; border-radius: 20px; padding: 0 22px 22px; color: #333; position: relative; animation: rise .3s cubic-bezier(.2, .9, .3, 1.2); box-shadow: 0 20px 50px rgba(0, 0, 0, .35); }
-.modal__banner { height: 170px; margin: 0 -22px; background: linear-gradient(135deg, var(--blue), var(--orange)); } .modal__back { position: absolute; top: 10px; left: 10px; width: 30px; height: 30px; } .modal__logo { width: 56px; height: 56px; margin-top: -28px; border: 3px solid #fff; } .modal h2 { font-size: 1.3rem; margin: 6px 0 0; } .modal p { font-size: .82rem; } .modal__info { list-style: none; padding: 0; font-size: .75rem; display: grid; gap: 4px; }
+.overlay { position: fixed; inset: 0; background: rgba(37, 35, 35, .35); display: grid; place-items: center; z-index: 60; animation: fade .25s; padding: 16px; } .modal { --pad: clamp(14px, 1.7vw, 26px); width: min(max(54vw, 560px), 780px, 100%); max-height: 90vh; overflow: auto; border-radius: clamp(20px, 2.4vw, 32px); padding: var(--pad); color: #333; position: relative; animation: rise .3s cubic-bezier(.2, .9, .3, 1.2); box-shadow: 0 20px 50px rgba(0, 0, 0, .35); }
+.modal__banner { aspect-ratio: 1.83; border-radius: clamp(16px, 2vw, 24px); background: linear-gradient(135deg, var(--blue), var(--orange)); } .modal__back { position: absolute; top: calc(var(--pad) + 12px); left: calc(var(--pad) + 12px); width: 36px; height: 32px; border: 0; border-radius: 10px; background: #fff; color: #111; z-index: 2; } .modal__body { padding: 0 clamp(24px, 4vw, 64px) 8px; } .modal__logo { --s: clamp(72px, 9.7vw, 136px); display: grid; position: relative; width: var(--s); height: var(--s); margin-top: calc(var(--s) * -.4); border: clamp(4px, .5vw, 6px) solid var(--tint, #fff); } 
+.modal h2 { font-size: clamp(.9rem, 2.1vw, 1.9rem); font-weight: 600; margin: 10px 0 2px; } .modal small { display: block; padding-bottom: 14px; border-bottom: 1px solid rgba(37, 35, 35, .35); font-size: clamp(.8rem, 1.3vw, 1rem); color: #777; } .modal h4 { font-size: clamp(1rem, 1.5vw, 1.35rem); margin: 14px 0 6px; } .modal p { font-size: clamp(.85rem, 1.1vw, 1rem); line-height: 1.4; margin: 0 0 14px; }
+.modal__info { list-style: none; padding: 0; margin: 0; max-width: 460px; display: grid; gap: 6px; } .modal__info a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; margin: 0 -10px; border-radius: 12px; font-size: clamp(.72rem, 1vw, .85rem); line-height: 1.3; color: #777; text-decoration: none; transition: background .2s, color .2s; } .modal__info a span { flex: 1; word-break: break-word; } .modal__info a svg:last-child { flex: none; transition: transform .2s; } .modal__info a:hover, .modal__info a:focus-visible { background: rgba(37, 35, 35, .07); color: var(--red); } 
+.modal__info a:hover svg:last-child { transform: translate(3px, -3px); }
 @keyframes fade { from { opacity: 0; } } @keyframes rise { from { opacity: 0; transform: translateY(40px) scale(.94); } }
 
 /* ===== 15. Contact ===== */
@@ -504,7 +507,9 @@ main { padding-bottom: 70px; position: relative; z-index: 1; }
   .g-name, .g-basic, .g-addr { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 520px) { 
-  .shelters { grid-template-columns: 1fr; } 
+  .shelters { row-gap: 28px; } 
+  .shelter-card { padding: 14px 12px; min-height: 0; } .shelter-card h3 { font-size: .85rem; } .shelter-card p { font-size: .64rem; padding-bottom: 32px; }
+  .shelter-card .shelter-card__logo { width: 40px; height: 40px; border-width: 4px; } .shelter-card .go { width: 28px; height: 28px; right: 8px; bottom: 8px; }
   .stats div { width: auto; flex: 1; } 
   .carousel { grid-template-columns: 36px minmax(0, 1fr) 36px; gap: 6px; } 
   .req__btns { flex-direction: column; align-items: stretch; } 
@@ -548,7 +553,7 @@ main { padding-bottom: 70px; position: relative; z-index: 1; }
 
 /* Shelter header: bigger mascot, paws resting on the cream band */
 .shelter-head { margin-top: -6px; padding-top: 0; }
-.shelter-head .peek { width: clamp(210px, 34vw, 430px); margin-bottom: calc(-1 * clamp(28px, 3.8vw, 58px)); }
+.shelter-head .peek { --w: clamp(210px, 34vw, 430px); width: var(--w); margin-bottom: calc(var(--w) * -.25); }
 .shelter-head h1 { font-size: clamp(2.1rem, 7.4vw, 5rem); }
 
 /* Cat profile */
