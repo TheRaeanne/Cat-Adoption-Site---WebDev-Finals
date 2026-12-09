@@ -54,8 +54,12 @@ const RAW = [
 ];
 
 const slug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const fallbackText = (name, temperament, color, sex) =>
+  `Say hello to ${name}, a ${temperament.toLowerCase()} ${color.toLowerCase()} ${sex === 'Female' ? 'girl' : 'boy'} who is hoping for a forever home. ${name} gets along well with people and is ready to settle into a loving household. Send a request form and the shelter will reach out to you about the next steps.`;
+
+// ---- Offline fallback: the original dummy list (used if the back end is not running) ----
 const seen = {};
-export const CATS = RAW.map(([name, breed, color, ageMonths, sex, vacc, neut, sh, bg], i) => {
+const LOCAL_CATS = RAW.map(([name, breed, color, ageMonths, sex, vacc, neut, sh, bg], i) => {
   seen[name] = (seen[name] || 0) + 1;
   const temperament = TEMPS[i % TEMPS.length];
   const id = seen[name] > 1 ? `${slug(name)}-${seen[name]}` : slug(name);
@@ -65,9 +69,50 @@ export const CATS = RAW.map(([name, breed, color, ageMonths, sex, vacc, neut, sh
     vaccinated: !!vacc, neutered: !!neut,
     shelter: SHELTERS[sh], temperament,
     bg: BG[bg],
-    description: DESCRIPTIONS[id] || `Say hello to ${name}, a ${temperament.toLowerCase()} ${color.toLowerCase()} ${sex === 'Female' ? 'girl' : 'boy'} who is hoping for a forever home. ${name} gets along well with people and is ready to settle into a loving household. Send a request form and the shelter will reach out to you about the next steps.`,
+    description: DESCRIPTIONS[id] || fallbackText(name, temperament, color, sex),
   };
 });
+
+// ---- Live data from the back end (needs the Vite proxy for /api) ----
+let apiCats = null;
+try {
+  // status=all so name-based ids like "mimi-2" never shift when a cat gets adopted
+  const res = await fetch('/api/cats?status=all&limit=50');
+  if (res.ok) apiCats = (await res.json()).cats;
+} catch {
+  /* back end not running */
+}
+
+export const LIVE = !!apiCats;
+if (!LIVE) console.warn('Back end not reachable: showing offline dummy data.');
+
+const bgById = Object.fromEntries(LOCAL_CATS.map((c) => [c.id, c.bg]));
+const BG_CYCLE = Object.values(BG);
+const seenApi = {};
+
+const API_CATS = (apiCats || [])
+  .slice()
+  .sort((a, b) => a.cat_id - b.cat_id)
+  .map((c, i) => {
+    seenApi[c.name] = (seenApi[c.name] || 0) + 1;
+    const base = slug(c.name);
+    const id = seenApi[c.name] > 1 ? `${base}-${seenApi[c.name]}` : base;
+    const temperament = (c.temperament || TEMPS[i % TEMPS.length]).split(',')[0].trim();
+    return {
+      id,
+      dbId: c.cat_id, // the number the API needs (used by the request form)
+      status: c.status,
+      name: c.name, breed: c.breed, color: c.color, ageMonths: c.age_months, sex: c.sex,
+      vaccinated: !!c.is_vaccinated, neutered: !!c.is_neutered,
+      shelter: c.shelter_name, temperament,
+      bg: bgById[id] || BG_CYCLE[i % BG_CYCLE.length],
+      description: DESCRIPTIONS[id] || c.description || fallbackText(c.name, temperament, c.color || '', c.sex),
+    };
+  })
+  .filter((c) => c.status !== 'adopted'); // adopted cats leave the feed
+
+export const CATS = LIVE ? API_CATS : LOCAL_CATS;
+
 export const ageLabel = (m) => `${m} mos.`;
 export const ageGroup = (m) => (m < 12 ? 'Kitten (under 1 yr)' : m < 36 ? 'Young (1-3 yrs)' : 'Adult (3+ yrs)');
 export const getCat = (id) => CATS.find((c) => c.id === id);
