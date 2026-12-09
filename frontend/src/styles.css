@@ -256,17 +256,17 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 20px; }
 .avatar { width: 32px; height: 32px; border-radius: 50%; background: #fff; color: var(--blue); display: inline-grid; place-items: center; font-weight: 700; } .avatar--lg { width: 90px; height: 90px; font-size: 2rem; background: var(--cream); border: 4px solid #fff; margin-top: -60px; }
 
 /* ===== 9. About ===== */
-.about-hero { text-align: center; padding-top: 30px; } .about-hero h1 { font-size: clamp(2.4rem, 8vw, 5rem); color: var(--blue); margin: 0; } .about-hero h1 i { display: block; font-weight: 500; }
-.red-card { background: var(--red); color: #fff; border-radius: 28px; padding: 60px 40px 24px; position: relative; text-align: left; } .red-card h2 { font: italic 500 2.2rem var(--f-serif); text-align: center; } .red-card p { max-width: 720px; margin: 0 auto 14px; min-height: 8em; }
-.paw-dots { display: flex; justify-content: center; gap: 12px; color: #fff; } .paw-dots button { background: none; border: 0; color: #fff; opacity: .5; transition: transform .2s, opacity .2s; } .paw-dots .on, .paw-dots button:hover { opacity: 1; transform: scale(1.25); }
-.about-connect__row { display: grid; grid-template-columns: 260px 1fr; gap: 24px; align-items: center; } .photo-box { border-radius: 22px; background: var(--bg-soft); aspect-ratio: 1; display: grid; place-items: center; padding: 20px; }
-.about-connect h2 { font-size: clamp(1.8rem, 5vw, 3rem); color: var(--orange); }
-.paw-list { list-style: none; padding: 0; display: grid; gap: 10px; font-size: .88rem; } .paw-list li { display: flex; gap: 10px; align-items: flex-start; }
+.about-hero { text-align: center; padding-top: 30px; } .about-hero h1 { font-size: clamp(2.4rem, 8vw, 5rem); color: var(--blue); margin: 0; } .about-hero h1 i { display: block; font-weight: 500; } .about-hero .peek { --w: clamp(120px, 36vw, 430px); width: var(--w); height: auto; aspect-ratio: 1.32; margin: 0 auto calc(var(--w) * -.25); }
+.red-card { background: var(--red); color: #fff; border-radius: 28px; padding: 60px 40px 24px; position: relative; text-align: left; } .red-card h2 { font: italic 500 2.2rem var(--f-serif); text-align: center; } .red-card p { max-width: 720px; margin: 0 auto 14px; }
+.paw-dots { display: flex; justify-content: center; gap: 12px; } .paw-dots .art { width: 28px; height: 22px; } .paw-list .art { width: 2.2em; height: 1.7em; flex: none; }
+.about-connect__row { display: grid; grid-template-columns: 36% 1fr; gap: 64px; align-items: center; font-size: 1.130rem; } .photo-box { border-radius: 50px; background: var(--bg-soft); aspect-ratio: 1.125; display: grid; place-items: center; }
+.about-connect h2 { font-size: clamp(2.5rem, 5vw, 3rem); color: var(--orange); }
+.paw-list { list-style: none; padding: 0; display: grid; gap: 10px; font-size: 1em; } .paw-list li { display: flex; gap: 10px; align-items: flex-start; }
 .pill-title { display: table; margin: 0 auto 30px; background: var(--blue); color: #fff; border-radius: 20px; padding: 10px 50px; font: italic 500 2rem var(--f-serif); text-align: center; }
-.vmg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 50px; } .vmg__card { background: var(--blue); color: #fff; border-radius: 22px; padding: 50px 20px 22px; text-align: center; position: relative; } .vmg__card h3 { font: italic 500 1.6rem var(--f-serif); } .vmg__card p { font-size: .82rem; }
-.vmg__paw { position: absolute; top: -34px; left: 50%; transform: translateX(-50%); transition: transform .3s; } .vmg__card:hover .vmg__paw { transform: translateX(-50%) rotate(12deg) scale(1.1); }
-.team { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px 60px; margin-top: 20px; } .team__member { margin: 0; text-align: center; width: 190px; } .team__photo { width: 140px; height: 140px; background: #d9d9d9; border-radius: 22px; margin: 0 auto 10px; } .team figcaption b { display: block; font-family: var(--f-serif); font-weight: 500; } .team small { font-style: italic; font-size: .75rem; }
-.title.red { font: italic 600 clamp(2rem, 5vw, 3.2rem) var(--f-serif); }
+.vmg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 80px; }  .vmg__card { background: var(--blue); color: #fff; border-radius: 22px; padding: 76px 20px 22px; text-align: center; position: relative; } .vmg__card h3 { font: italic 500 1.6rem var(--f-serif); } .vmg__card p { font-size: 1rem; }
+.vmg__paw { position: absolute; top: -60px; left: 50%; width: clamp(100px, 44%, 150px); aspect-ratio: 1.3; transform: translateX(-50%); transition: transform .3s; } .vmg__card:hover .vmg__paw { transform: translateX(-50%) rotate(12deg) scale(1.1); }
+.team { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px 60px; margin-top: 20px; } .team__member { margin: 0; text-align: center; width: 190px; padding: 16px 0 20px; border-radius: 30px; } .team__photo { width: 140px; height: 140px; background: #d9d9d9; border-radius: 22px; margin: 0 auto 10px; } .team figcaption b { display: block; font-family: var(--f-serif); font-weight: 500; } .team small { font-style: italic; font-size: .75rem; }
+.title.red { font: italic 600 clamp(2rem, 5vw, 3.2rem) var(--f-serif); color: var(--red); }
 
 /* ===== 10. Adoption feed ===== */
 .searchbar { background: var(--blue); border-radius: 26px; padding: 8px 18px; display: flex; gap: 16px; align-items: flex-end; position: relative; flex-wrap: wrap; color: #fff; }
@@ -340,15 +340,23 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 20px; }
 
 /* ===== 17. Responsive ===== */
 @media (max-width: 860px) {
-  .hero, .about-connect__row, .contact, .auth { grid-template-columns: 1fr; } 
+  .hero, .about-connect__row, .contact, .auth { grid-template-columns: 1fr; }
   .hero__art { margin: 0 auto; max-width: 240px; height: 200px; }
-  .steps, .vmg, .guide, .shelters { grid-template-columns: 1fr; } 
-  .guide { margin-top: 90px; } .vmg { gap: 56px; } 
-.carousel__row .mini-card { flex-basis: calc((100% - var(--cgap)) / 2); }
+  .steps, .guide, .shelters { grid-template-columns: 1fr; }
+  .guide { margin-top: 90px; }
+  .vmg { display: grid; grid-template-columns: 1fr 1fr; gap: 64px 14px; margin-top: 64px; } .vmg__card:last-child { grid-column: 1 / -1; width: calc(50% - 7px); justify-self: center; } 
+  .pill-title { margin-top: -64px; }
+  .carousel__row .mini-card { flex-basis: calc((100% - var(--cgap)) / 2); }
   .g4, .g5 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: 1fr; } .s2 { grid-column: auto; } .req__cat { grid-template-columns: 1fr; }
+  .about-connect__row { gap: 16px; font-size: 1rem; } .photo-box { aspect-ratio: 2; border-radius: 50px; } .about-connect h2 { margin-bottom: 16px; }
 }
-@media (max-width: 520px) { .pd__grid { grid-template-columns: 1fr; } .profile__cta { grid-template-columns: 1fr; } .red-card { padding: 60px 20px 20px; } .pill-title { padding: 10px 24px; font-size: 1.4rem; } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
+@media (max-width: 520px) {
+  .pd__grid { grid-template-columns: 1fr; } .profile__cta { grid-template-columns: 1fr; }
+  .red-card { padding: 60px 20px 20px; } .pill-title { padding: 10px 24px; font-size: 1.4rem; }
+  .about-connect h2 { font-size: 1.9rem; text-wrap: balance; }
+  .vmg__card { padding: 38px 12px 18px; } .vmg__card h3 { font-size: 1.3rem; } .vmg__card p { font-size: .72rem; line-height: 1.35; } .vmg__paw { width: 84px; top: -46px; }
+  .team { gap: 24px 12px; } .team__member { width: calc(50% - 6px); } .team__photo { width: 100px; height: 100px; } .team figcaption b { font-size: .75rem; } .team small { font-size: .65rem; }
+}
 
 /* ===== 18. Image helpers (see src/images.js) ===== */
 .fill { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -357,11 +365,7 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 20px; }
 .cover, .avatar, .team__photo, .photo-box, .shelter-card__logo, .modal__banner { overflow: hidden; }
 .photo-box .art { width: 60%; height: 60%; }
 
-/* ======================================================================
-   19. REFERENCE-MATCHED LAYOUT
-   Sizes/alignment tuned to the Figma frames (Home, Guide, Form, Shelter,
-   Success). Supersedes earlier rules for the same components.
-   ====================================================================== */
+/* ====== 19. REFERENCE-MATCHED LAYOUT (FIGMA STYLE) ======*/
 :root { --gold: #D9A21B; --paw-pink: #F7B6BD; --paw-stroke: #6B5B63; }
 body { overflow-x: hidden; }
 main { padding-bottom: 70px; position: relative; z-index: 1; }
@@ -486,7 +490,8 @@ main { padding-bottom: 70px; position: relative; z-index: 1; }
   .hero__art { position: relative; right: auto; bottom: auto; width: 60%; height: 220px; margin: 0 auto; }
   .steps { grid-template-columns: 1fr; gap: 26px; } 
   .steps .paw-cluster { display: block; width: 64px; max-width: 64px; margin: 0 22% 0 auto; }
-  .steps .paw-cluster:nth-child(4) { margin: 0 auto 0 22%; }  
+  .steps .paw-cluster:nth-child(4) { margin: 0 auto 0 22%; }
+  .about-connect__row { gap: 16px; font-size: 1rem; } .photo-box { aspect-ratio: 2; } 
   .guide { grid-template-columns: 1fr; gap: 90px; } 
   .guide__card { min-height: 260px; }
   .shelters { width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); } 
@@ -494,7 +499,12 @@ main { padding-bottom: 70px; position: relative; z-index: 1; }
   .req__cat { grid-template-columns: 1fr; } .req__cat .photo { height: 200px; }
   .g-name, .g-basic, .g-addr { grid-template-columns: 1fr 1fr; }
 }
-@media (max-width: 520px) { .shelters { grid-template-columns: 1fr; } .stats div { width: auto; flex: 1; } .carousel { grid-template-columns: 36px minmax(0, 1fr) 36px; gap: 6px; } .req__btns { flex-direction: column; align-items: stretch; } }
+@media (max-width: 520px) { 
+  .shelters { grid-template-columns: 1fr; } 
+  .stats div { width: auto; flex: 1; } 
+  .carousel { grid-template-columns: 36px minmax(0, 1fr) 36px; gap: 6px; } 
+  .req__btns { flex-direction: column; align-items: stretch; } 
+  .about-connect h2 { font-size: 1.9rem; text-wrap: balance; } }
 
 /* 20. ALIGNMENT FIXES FROM LATEST REFERENCES */
 .btn.center { display: flex; width: fit-content; margin: 28px auto; }   /* Learn More / Explore More / Questions for the Devs */
