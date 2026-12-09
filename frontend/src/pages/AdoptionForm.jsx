@@ -18,18 +18,53 @@ export default function AdoptionForm() {
   const [v, setV] = useState(() => { try { return JSON.parse(localStorage.getItem(`py-draft-${id}`)) || {}; } catch { return {}; } });
   const [same, setSame] = useState(false);
   const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
   const [done, setDone] = useState(false);
   if (!cat) return null;
 
   const kinds = v.kinds || ['', '']; // "what kind of pets" inputs; + adds another
   const setKind = (i, val) => setV({ ...v, kinds: kinds.map((k, j) => (j === i ? val : k)) });
   const save = () => { localStorage.setItem(`py-draft-${id}`, JSON.stringify(v)); setMsg('Draft saved on this device.'); };
-  const send = (e) => {
-    e.preventDefault();
+  const send = async (e) => {
+  e.preventDefault();
+  setBusy(true); setErr('');
+  const addr = (p) => [v[`${p}-street`], v[`${p}-Barangay`], v[`${p}-City/Municipality`], v[`${p}-Province/Region`], v[`${p}-Postal Zip Code`]].filter(Boolean).join(', ');
+  const current = addr('c');
+  const kindsList = kinds.filter(Boolean);
+  try {
+    const res = await fetch('/api/applications', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        cat_id: cat.dbId, // the numeric id from the API (see below)
+        full_name: [v.first, v.middle, v.last, v.suffix].filter(Boolean).join(' '),
+        email: v.email,
+        contact_number: v.ph1,
+        address: current,
+        pet_experience: v.pets ? `Other pets: ${v.pets}${kindsList.length ? ` (${kindsList.join(', ')})` : ''}` : '',
+        details: {
+          'Age': v.age, 'Birthday': v.bday, 'Gender': v.gender, 'Nationality': v.nat,
+          'Civil status': v.civil, 'Permanent address': same ? current : addr('p'),
+          'Second phone': v.ph2, 'Facebook (main)': v.fb1, 'Facebook (second)': v.fb2,
+          'Has other pets': v.pets, 'Kinds of pets': kindsList,
+        },
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setErr(data.details ? Object.values(data.details).join(' ') : data.error);
+      setBusy(false);
+      return;
+    }
     addAdoption({ catId: cat.id, shelter: cat.shelter, status: 'Pending' });
     localStorage.removeItem(`py-draft-${id}`);
     setDone(true); window.scrollTo(0, 0);
-  };
+  } catch {
+    setErr('Could not reach the server. Please try again.');
+  }
+  setBusy(false);
+};
 
   // ===== Success screen =====
   if (done) return (
@@ -113,8 +148,15 @@ export default function AdoptionForm() {
             </div>
           </div>
         </div>
-
+        
         {msg && <p className="ok" role="status">{msg}</p>}
+        {err && <p className="err" role="alert">{err}</p>}
+        <div className="req__btns">
+          <button type="button" className="btn btn--peach" onClick={save}>Save as draft</button>
+          <button type="submit" className="btn btn--green" disabled={busy}>
+            {busy ? 'Sending...' : "Send to Shelter's email"}
+          </button>
+        </div>
         <div className="req__btns">
           <button type="button" className="btn btn--peach" onClick={save}>Save as draft</button>
           <button type="submit" className="btn btn--green">Send to Shelter's email</button>
