@@ -24,7 +24,7 @@ router.post('/', async (req, res) => {
     reason: clean(b.reason),                 // optional
   };
 
-  // Extra form answers (age, birthday, second phone, social links...) kept as JSON
+  // Extra form answers (age, birthday, second phone, social links..) kept as JSON
   const extra = {};
   if (b.details && typeof b.details === 'object' && !Array.isArray(b.details)) {
     for (const [k, v] of Object.entries(b.details)) {
