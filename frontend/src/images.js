@@ -34,6 +34,7 @@ export const IMG = {
       light: `${B}mascot/Paw-black.svg`,
       dark: `${B}mascot/Paw-white.svg`,
     },
+    contact: `${B}mascot/Loaf-siamese.svg`,
   },
 
   // About page photo next to "Connecting you to your paw-rtner!"
