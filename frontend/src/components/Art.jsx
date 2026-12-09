@@ -254,6 +254,14 @@ export const Icon = ({ name, size = 20 }) => {
     right: <path d="M9 5l7 7-7 7" {...p} />,
     up: <path d="M6 15l6-6 6 6" {...p} />,
     arrow: <path d="M5 12h14M13 6l6 6-6 6" {...p} />,
+     link: (
+      <>
+        <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" {...p} />
+        <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" {...p} />
+      </>
+    ),
+    external: <path d="M7 17L17 7M9 7h8v8" {...p} />,
+    edit: <path d="M4 20h4L19 9l-4-4L4 16v4z" {...p} />,
     edit: <path d="M4 20h4L19 9l-4-4L4 16v4z" {...p} />,
     trash: <path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13" {...p} />,
     pin: (
