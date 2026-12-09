@@ -26,6 +26,10 @@ export const IMG = {
     hero: pair('mascot', 'Home'),
     about: pair('mascot', 'Peek'),
     shelter: pair('mascot', 'Peek'),
+    paw: {
+      light: `${B}mascot/Paw-black.svg`,
+      dark: `${B}mascot/Paw-white.svg`,
+    },
     success: {
       light: `${B}mascot/Paw-black.svg`,
       dark: `${B}mascot/Paw-white.svg`,

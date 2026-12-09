@@ -5,7 +5,7 @@ import { IMG } from '../images.js';
 import { FAQS } from '../data.js';
 
 // Paw color per FAQ row (matches the design)
-const PAWS = ['var(--blue)', 'var(--orange)', 'var(--green)', '#F6E3C8', 'var(--red)', 'var(--ink)', 'var(--blue)', 'var(--orange)', 'var(--green)', '#F8D3CB', 'var(--blue)'];
+const PAWS = ['var(--blue)', 'var(--orange)', 'var(--green)', '#F6E3C8', 'var(--red)', 'var(--text)', 'var(--blue)', 'var(--orange)', 'var(--green)', '#F8D3CB', 'var(--blue)'];
 
 export default function Guide() {
   const [open, setOpen] = useState(0);
@@ -29,8 +29,7 @@ export default function Guide() {
             </article>
           ))}
       </section>
-      <div className="paw-row">{[0, 1, 2].map((i) => <Paw key={i} size={42} color="var(--paw-pink)" stroke="var(--paw-stroke)" />)}</div>
-
+      <div className="paw-row">{[0, 1, 2].map((i) => <Mascot key={i} src={IMG.mascot.paw} />)}</div>
       <h2 className="title blue">FAQs</h2>
       <p className="center-p">Below are some of the frequently asked questions about adoption process, credibility of the partner shelters, and many more! You can also send a question to the Dev team if you have a specific concern you wish to address via the contact page.</p>
       <section className="faq">
