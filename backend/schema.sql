@@ -62,7 +62,8 @@ CREATE TABLE adoption_applications (
   reason         TEXT,
   current_status TEXT NOT NULL DEFAULT 'submitted'
                  CHECK (current_status IN ('submitted', 'under review', 'approved', 'rejected')),
-  submitted_at   TEXT
+  submitted_at   TEXT,
+  form_details   TEXT
 );
 
 CREATE TABLE application_status_log (
