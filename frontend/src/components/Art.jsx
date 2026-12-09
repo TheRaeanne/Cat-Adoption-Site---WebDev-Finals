@@ -173,20 +173,23 @@ export const Paw = ({ color = "currentColor", size = 18, stroke }) => (
 );
 
 // Three pink paws between the "How This Works" steps
-export const PawCluster = () => (
-  <div className="paw-cluster" aria-hidden="true">
-    {[0, 1, 2].map((i) => (
-      <span key={i}>
-        <Img
-          src={IMG.paw}
-          alt=""
-          className="art-img"
-          fallback={<Paw size={40} color="var(--paw-pink)" stroke="var(--paw-stroke)" />}
-        />
-      </span>
-    ))}
-  </div>
-);
+export const PawCluster = () => {
+  const { theme } = useApp();
+  return (
+    <div className="paw-cluster" aria-hidden="true">
+      {[0, 1, 2].map((i) => (
+        <span key={i}>
+          <Img
+            src={themed(IMG.mascot.success, theme)}
+            alt=""
+            className="art-img"
+            fallback={<Paw size={40} color="var(--paw-pink)" stroke="var(--paw-stroke)" />}
+          />
+        </span>
+      ))}
+    </div>
+  );
+};
 
 export const Icon = ({ name, size = 20 }) => {
   const p = {

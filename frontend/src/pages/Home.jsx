@@ -8,6 +8,8 @@ import { PARTNERS, REVIEWS, getCat } from '../data.js';
 // Carousel cats, their pastel tile colors and blurbs (from the design)
 const FEATURED = ['snowball', 'chip', 'oreo', 'zeus', 'ow', 'mimi'].map(getCat);
 const PASTEL = ['#D3E4D0', '#D9D5EE', '#EDB3C0', '#E6C9CC', '#EDE6D6', '#B3C4EE'];
+const CAT_SCALE = { snowball: .85, chip: .85, oreo: .85, zeus: .65, ow: .85, mimi: .65 };
+const CAT_POS = { snowball: [0, 0], chip: [0, -2], oreo: [0, -84], zeus: [0, -120], ow: [24, -64], mimi: [0, -120] };
 const BLURB = {
   snowball: 'Snowball loves knocking things off tables and chasing laser dots.',
   chip: 'Chip is a calm adult who enjoys watching birds from windows.',
@@ -80,32 +82,32 @@ export default function Home() {
       <section className="hero">
         <div className="hero__text">
           <h1>Adopt<br />Happiness</h1>
-          <p>Give a little love, gain a lifetime of happiness. Find your purr-fect companion through trusted animal shelters across Metro Manila. Every adoption opens a door to a loving home, a brighter future, and a bond that lasts a lifetime.</p>
+          <p><span>Give a little love, gain a lifetime of happiness. Find your purr-fect companion through trusted animal shelters across Metro Manila. Every adoption opens a door to a loving home, a brighter future, and a bond that lasts a lifetime.</span></p>
           <div className="stats">
             <div><b>40+</b><span>Cats ready for adoption.</span></div>
             <div><b>90+</b><span>Cats already adopted.</span></div>
             <div><b>160+</b><span>Cats rescued.</span></div>
           </div>
           <div className="hero__cta">
-            <Link to="/account" className="btn btn--orange"> {user ? `Welcome, ${user.name.split(' ')[0]}!` : <>Register <span className="hide-sm">and make </span>an account!</>}</Link>
-            <Link to="/about" className="btn btn--red">Get to know us!</Link>
+          <Link to="/account" className="btn btn--orange"><span>{user ? `Welcome, ${user.name.split(' ')[0]}!` : <>Register <span className="hide-sm">and make </span>an account!</>}</span></Link>            
+          <Link to="/about" className="btn btn--red">Get to know us!</Link>
           </div>
         </div>
-        {/* IMAGE: IMG.mascot.hero */}
+        {/* IMAGE: SVG.mascot.hero */}
         <Mascot className="hero__art" src={IMG.mascot.hero} />
+        <Mascot className="hero__art hero__art--m" src={IMG.mascot.about} />  
       </section>
 
       {/* Trusted paw-rtners (marquee) */}
       <section className="band reveal" aria-label="Trusted partners">        
         <h2>TRUSTED PAW-RTNERS</h2>
-        <div className="marquee"><div className="marquee__track">
-          {[...PARTNERS, ...PARTNERS].map((p, i) => (
-            <Link to="/shelter" key={i} className="chip-link">
-              {/* IMAGE: shelters/<key>-logo */}
+        <DragMarquee speed={45}>
+          {PARTNERS.map((p) => (
+            <Link to="/shelter" key={p.key} className="chip-link">
               <span className="chip-logo"><Img src={shelterLogo(p.key)} alt="" className="fill" /></span>{p.name}
             </Link>
           ))}
-        </div></div>
+        </DragMarquee>
       </section>
 
       {/* How this works */}
@@ -132,20 +134,40 @@ export default function Home() {
         <h2 className="title">Find Your Purr-rtner</h2>
         <p className="sub">They all wish a forever home</p>
         <div className="carousel">
-          <button className="round round--blue" aria-label="Previous" disabled={page === 0} onClick={() => setPage(0)}><Icon name="left" /></button>
-          <div className="carousel__row">
-            {FEATURED.slice(page * 3, page * 3 + 3).map((c, i) => (
-              <Link to={`/adoption/${c.id}`} key={c.id} className="mini-card hover-lift">
-                <CatPhoto cat={{ ...c, bg: PASTEL[page * 3 + i] }} />
+          <button className="round round--blue" aria-label="Previous" disabled={page === 0} onClick={() => goTo(page - 1)}><Icon name="left" /></button>
+          <div
+            className="carousel__row"
+            ref={track}
+            onScroll={sync}
+            onPointerDown={onDown}
+            onPointerMove={onMove}
+            onPointerUp={onUp}
+            onPointerLeave={onUp}
+            onClickCapture={(e) => { if (drag.current.moved > 6) { e.preventDefault(); e.stopPropagation(); } }}
+            onDragStart={(e) => e.preventDefault()}
+          >
+            {FEATURED.map((c, i) => (
+              <Link to={`/adoption/${c.id}`} key={c.id}   
+              style={{
+                '--cat': CAT_SCALE[c.id] ?? 1,
+                '--x': `${CAT_POS[c.id]?.[0] ?? 0}px`,
+                '--y': `${CAT_POS[c.id]?.[1] ?? 0}px`,
+              }} 
+              className="mini-card hover-lift">
+                <CatPhoto cat={{ ...c, bg: PASTEL[i] }} />
                 <h3>{c.name}</h3><small>{c.breed}</small>
                 <p>{BLURB[c.id]}</p>
                 <div className="tags"><span className="tag tag--blue-light">{c.sex}</span><span className="tag tag--blue">{yrs(c.ageMonths)}</span></div>
               </Link>
             ))}
           </div>
-          <button className="round round--blue" aria-label="Next" disabled={page === 1} onClick={() => setPage(1)}><Icon name="right" /></button>
+          <button className="round round--blue" aria-label="Next" disabled={page >= pages - 1} onClick={() => goTo(page + 1)}><Icon name="right" /></button>
         </div>
-        <div className="dots">{[0, 1].map((i) => <button key={i} aria-label={`Page ${i + 1}`} className={page === i ? 'on' : ''} onClick={() => setPage(i)} />)}</div>
+        <div className="dots">
+          {Array.from({ length: pages }, (_, i) => (
+            <button key={i} aria-label={`Page ${i + 1}`} className={page === i ? 'on' : ''} onClick={() => goTo(i)} />
+          ))}
+        </div>
         <Link to="/adoption" className="btn btn--green center">Explore More</Link>
       </section>
 
@@ -155,17 +177,15 @@ export default function Home() {
           <h2 className="title">What Pawparents Say</h2>
           <p className="sub plain">Hear it straight from our happy pawrents who found their purr-fect companions through us</p>
         </div>
-        <div className="reveal" style={{ '--d': '150ms' }}>
-          <div className="marquee marquee--slow bleed"><div className="marquee__track">
-            {[...REVIEWS, ...REVIEWS].map((r, i) => (
+          <DragMarquee className="bleed" speed={30}>
+            {REVIEWS.map((r, i) => (
               <figure key={i} className="review hover-lift">
                 <div className="stars" aria-label="5 stars">★★★★★</div>
                 <blockquote>“{r.t}”</blockquote>
                 <figcaption><span className="avatar">{r.n[0]}</span>{r.n}</figcaption>
               </figure>
             ))}
-          </div></div>
-        </div>
+          </DragMarquee>
         </section>
     </>
   );
