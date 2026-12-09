@@ -19,10 +19,21 @@ router.post('/', async (req, res) => {
     email: clean(b.email).toLowerCase(),
     contact_number: clean(b.contact_number),
     address: clean(b.address),
-    housing_type: clean(b.housing_type),
-    pet_experience: clean(b.pet_experience),
-    reason: clean(b.reason),
+    housing_type: clean(b.housing_type),    // optional
+    pet_experience: clean(b.pet_experience), // optional
+    reason: clean(b.reason),                 // optional
   };
+
+  // Extra form answers (age, birthday, second phone, social links...) kept as JSON
+  const extra = {};
+  if (b.details && typeof b.details === 'object' && !Array.isArray(b.details)) {
+    for (const [k, v] of Object.entries(b.details)) {
+      if (typeof v === 'string' || typeof v === 'number' || Array.isArray(v)) {
+        extra[String(k).slice(0, 60)] = v;
+      }
+    }
+  }
+  const extraJson = Object.keys(extra).length ? JSON.stringify(extra) : null;
 
   // 1. Validate
   const errors = {};
@@ -31,9 +42,7 @@ router.post('/', async (req, res) => {
   if (!isEmail(data.email)) errors.email = 'A valid email is required.';
   if (!data.contact_number) errors.contact_number = 'Contact number is required.';
   if (!data.address) errors.address = 'Address is required.';
-  if (!data.housing_type) errors.housing_type = 'Housing type is required.';
-  if (!data.pet_experience) errors.pet_experience = 'Pet experience is required.';
-  if (!data.reason) errors.reason = 'Please tell us why you want to adopt.';
+  if (extraJson && extraJson.length > 5000) errors.details = 'Form answers are too long.';
   if (Object.keys(errors).length) {
     return res.status(400).json({ error: 'Validation failed', details: errors });
   }
@@ -56,7 +65,7 @@ router.post('/', async (req, res) => {
   let applicationId;
   try {
     const save = db.transaction(() => {
-      let adopter = db.prepare('SELECT adopter_id FROM adopters WHERE email = ?').get(data.email);
+      const adopter = db.prepare('SELECT adopter_id FROM adopters WHERE email = ?').get(data.email);
       let adopterId;
       if (adopter) {
         adopterId = adopter.adopter_id;
@@ -85,11 +94,14 @@ router.post('/', async (req, res) => {
       const appId = db
         .prepare(
           `INSERT INTO adoption_applications
-           (cat_id, adopter_id, housing_type, pet_experience, reason, current_status, submitted_at)
-           VALUES (?, ?, ?, ?, ?, 'submitted', ?)`
+           (cat_id, adopter_id, housing_type, pet_experience, reason, current_status, submitted_at, form_details)
+           VALUES (?, ?, ?, ?, ?, 'submitted', ?, ?)`
         )
-        .run(data.cat_id, adopterId, data.housing_type, data.pet_experience, data.reason, now.slice(0, 10))
-        .lastInsertRowid;
+        .run(
+          data.cat_id, adopterId,
+          data.housing_type || null, data.pet_experience || null, data.reason || null,
+          now.slice(0, 10), extraJson
+        ).lastInsertRowid;
 
       db.prepare(
         `INSERT INTO application_status_log (application_id, status, remarks, changed_at)
@@ -108,6 +120,11 @@ router.post('/', async (req, res) => {
   }
 
   // 4. Send emails. A failed email must not undo a saved application.
+  const extraLines = Object.entries(extra)
+    .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.filter(Boolean).join(', ') : v}`)
+    .filter((line) => !line.endsWith(': '))
+    .join('\n');
+
   const emails = [
     {
       to: data.email,
@@ -125,8 +142,12 @@ router.post('/', async (req, res) => {
       text:
         `A new adoption application was submitted for ${cat.name}.\n\n` +
         `Applicant: ${data.full_name}\nEmail: ${data.email}\nContact: ${data.contact_number}\n` +
-        `Address: ${data.address}\nHousing: ${data.housing_type}\n` +
-        `Pet experience: ${data.pet_experience}\nReason: ${data.reason}\n\nPawsitively Yours`,
+        `Address: ${data.address}\n` +
+        (data.housing_type ? `Housing: ${data.housing_type}\n` : '') +
+        (data.pet_experience ? `Pet experience: ${data.pet_experience}\n` : '') +
+        (data.reason ? `Reason: ${data.reason}\n` : '') +
+        (extraLines ? `\nMore details:\n${extraLines}\n` : '') +
+        `\nPawsitively Yours`,
     },
   ];
 
