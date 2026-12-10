@@ -39,7 +39,8 @@ export const IMG = {
       dark: `${B}mascot/Paw-white.svg`,
     },
     contact: `${B}mascot/Loaf-siamese.svg`,
-  },
+    sent: pair('mascot', 'Peek'), 
+   },
 
   // About page photo next to "Connecting you to your paw-rtner!"
   aboutPhoto: `${B}about/shelter-photo.png`,

@@ -25,7 +25,7 @@ export default function AdoptionForm() {
 
   const kinds = v.kinds || ['', '']; // "what kind of pets" inputs; + adds another
   const setKind = (i, val) => setV({ ...v, kinds: kinds.map((k, j) => (j === i ? val : k)) });
-  const save = () => { localStorage.setItem(`py-draft-${id}`, JSON.stringify(v)); setMsg('Draft saved on this device.'); };
+  const save = () => { localStorage.setItem(`py-draft-${id}`, JSON.stringify({ ...v, _saved: Date.now() })); setMsg('Draft saved on this device.'); };
   const send = async (e) => {
   e.preventDefault();
   setBusy(true); setErr('');
@@ -70,14 +70,13 @@ export default function AdoptionForm() {
   if (done) return (
     <section className="sent" data-accent="green">
       <h1 className="green">Request Form Sent!</h1>
-      {/* IMAGE: IMG.mascot.success */}
-      <Mascot className="peek" src={IMG.mascot.success} />
+      {/* IMAGE: IMG.mascot.sent */}
+      <Mascot className="peek" src={IMG.mascot.sent} />
       <div className="sent__card">
         <h2 className="serif blue">Connection established!</h2>
         <p>Your request form to adopt a cat from - {cat.shelter} - has been sent to their email! Please wait for a staff from the shelter to reach out to you. It may take a couple of days to weeks, if you wish a faster and direct process of adoption, you may directly contact the shelter through the provided information!</p>
         <h3>Thank you for trusting Pawsitively Yours!</h3>
-        <Paw size={28} color="var(--paw-pink)" stroke="var(--paw-stroke)" />
-      </div>
+      <Mascot className="sent__paw" src={IMG.mascot.paw} />      </div>
       <Link to="/" className="btn btn--cream">Back to homepage</Link>
     </section>
   );
@@ -86,7 +85,7 @@ export default function AdoptionForm() {
     <div data-accent="green">
       <section className="page-head page-head--form"><h1>Found the <i className="blue">purr-fect</i> one for you?</h1></section>
       <div className="note"><b>Note for Adopter:</b> This form is a request form. Not the actual adoption form from the shelter of your chosen cat. This request form will connect you to the shelter of the cat you wish to adopt, submitting it sends your interest in this cat to the shelter. The shelter will then review your request and a staff would reach out to you to discuss the next step, including the official adoption process and application. For more questions or inquiries, you may refer to our <Link to="/guide">Guide and FAQs</Link> page or <Link to="/contact">contact the shelter</Link>.</div>
-      <h2 className="center-h">Send a request form!</h2>
+      <h2 className="center-h blue">Send a request form!</h2>
 
       <form className="req" onSubmit={send}>
         <div className="req__logo"><Logo /></div>
@@ -136,27 +135,27 @@ export default function AdoptionForm() {
 
         <h3 className="req__h left">Other pets</h3>
         <div className="pets-row">
-          <label className="f f--first"><span>Do you have any other kinds of pet/s?</span><input className="short" value={v.pets || ''} onChange={(e) => setV({ ...v, pets: e.target.value })} /></label>
+          <label className="f f--first"><span>Do you have any other pet/s before or currently?</span>
+            <select value={v.pets || ''} onChange={(e) => setV({ ...v, pets: e.target.value })}>
+              <option value="">Select an answer</option>
+              {['Yes', 'No', "Yes, I've had pets before", 'No, this is my first time having a pet'].map((o) => <option key={o} value={o}>{o}</option>)}
+            </select>
+          </label>
           <div className="f"><span>If Yes, What kind of pet/s do you have?</span>
             <div className="kinds">
               {kinds.map((k, i) => (
-                <Fragment key={i}>
+                <span className="kind" key={i}>
                   <input aria-label={`Pet kind ${i + 1}`} value={k} onChange={(e) => setKind(i, e.target.value)} />
-                  <button type="button" className="plus" aria-label="Add another pet kind" onClick={() => setV({ ...v, kinds: [...kinds, ''] })}>+</button>
-                </Fragment>
+                  {kinds.length > 1 && <button type="button" className="plus" aria-label={`Remove pet kind ${i + 1}`} onClick={() => setV({ ...v, kinds: kinds.filter((_, j) => j !== i) })}>×</button>}
+                </span>
               ))}
+              <button type="button" className="plus" aria-label="Add another pet kind" onClick={() => setV({ ...v, kinds: [...kinds, ''] })}>+</button>
             </div>
           </div>
         </div>
         
         {msg && <p className="ok" role="status">{msg}</p>}
         {err && <p className="err" role="alert">{err}</p>}
-        <div className="req__btns">
-          <button type="button" className="btn btn--peach" onClick={save}>Save as draft</button>
-          <button type="submit" className="btn btn--green" disabled={busy}>
-            {busy ? 'Sending...' : "Send to Shelter's email"}
-          </button>
-        </div>
         <div className="req__btns">
           <button type="button" className="btn btn--peach" onClick={save}>Save as draft</button>
           <button type="submit" className="btn btn--green">Send to Shelter's email</button>
