@@ -261,6 +261,20 @@ export const Icon = ({ name, size = 20 }) => {
       </>
     ),
     external: <path d="M7 17L17 7M9 7h8v8" {...p} />,
+    sliders: (
+      <>
+        <path d="M4 7h8M16 7h4M4 12h3M11 12h9M4 17h10M18 17h2" {...p} />
+        <circle cx="14" cy="7" r="2" {...p} />
+        <circle cx="9" cy="12" r="2" {...p} />
+        <circle cx="16" cy="17" r="2" {...p} />
+      </>
+    ),
+    mic: (
+      <>
+        <rect x="9" y="3" width="6" height="11" rx="3" {...p} />
+        <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" {...p} />
+      </>
+    ),
     edit: <path d="M4 20h4L19 9l-4-4L4 16v4z" {...p} />,
     edit: <path d="M4 20h4L19 9l-4-4L4 16v4z" {...p} />,
     trash: <path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13" {...p} />,
