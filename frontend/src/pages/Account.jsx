@@ -10,43 +10,72 @@ function Auth() {
   const { signIn } = useApp();
   const [mode, setMode] = useState('up');
   const [pw, setPw] = useState('');
+  const [confirm, setConfirm] = useState('');
   const [show, setShow] = useState(false);
   const [phone, setPhone] = useState(false);
-  const strength = pw.length > 11 && /[A-Z]/.test(pw) && /[0-9]/.test(pw) ? 'Strong' : pw.length > 7 ? 'Medium' : 'Weak';
+  const [msg, setMsg] = useState('');
   const up = mode === 'up';
+  const reset = mode === 'reset';
+  const mobile = window.matchMedia('(max-width: 700px)').matches;
+  const rules = [
+    ['Minimum of 8 characters', pw.length >= 8],
+    ['At least 1 digit', /\d/.test(pw)],
+    ['At least 1 uppercase', /[A-Z]/.test(pw)],
+    ['At least 1 special character', /[^A-Za-z0-9]/.test(pw)],
+  ];
+  const met = rules.filter((r) => r[1]).length;
+  const strength = met === 4 ? 'Strong' : met === 3 ? 'Medium' : 'Weak';
+  const go = (m) => { setMode(m); setPw(''); setConfirm(''); setMsg(''); };
+  const submit = (e) => {
+    e.preventDefault();
+    if (reset) return setMsg('Demo only: no reset email is sent yet.');
+    if (up && met < 4) return setMsg('Please meet all the password rules.');
+    if (up && pw !== confirm) return setMsg("Passwords don't match.");
+    signIn();
+  };
+  const field = (icon, label, props, extra) => (
+    <label className="auth__field">
+      {!mobile && <><Icon name={icon} size={24} /><span>{label}</span></>}
+      <input aria-label={label} required {...props} placeholder={mobile ? label : props.placeholder} />
+      {extra}
+    </label>
+  );
+  const eye = <button type="button" className="auth__eye" aria-label={show ? 'Hide password' : 'Show password'} onClick={() => setShow(!show)}><Icon name={show ? 'eye' : 'eyeOff'} size={24} /></button>;
 
   return (
     <div data-accent="orange">
-      <section className="page-head"><h1>Join us and find your <i className="blue">purr-tner!</i></h1></section>
-      <form className="auth" onSubmit={(e) => { e.preventDefault(); signIn(); }}>
-        {/* IMAGE: IMG.mascot.auth */}
+      <section className="page-head auth-h"><h1>Join us and find your <br /><i className="blue">purr-tner!</i></h1></section>
+      <form className="auth" data-mode={mode} onSubmit={submit}>
         <Mascot className="auth__cat" src={IMG.mascot.auth} />
         <div className="auth__title">
-          <h2>{up ? <>Sign up to Pawsitively <i>Yours</i></> : <>Log In to Pawsitively <i>Yours</i></>}</h2>
-          <p>{up ? 'Already have an account?' : "Don't have an account?"} <button type="button" className="link" onClick={() => setMode(up ? 'in' : 'up')}>{up ? 'Login' : 'Sign up'}</button></p>
-          <p className="muted">Or</p>
-          <button type="button" className="btn btn--white" onClick={signIn}><b>G</b> Sign in using your google account</button>
+          <h2>{up ? 'Sign up to' : reset ? 'Reset your' : 'Log In to'} Pawsitively <i>Yours</i>{reset && ' password'}</h2>
+          <p className="auth__switch">{up ? 'Already have an account?' : reset ? 'Remembered it?' : "Don't have an account?"} <button type="button" className="link" onClick={() => go(up || reset ? 'in' : 'up')}>{up || reset ? 'Login' : 'Sign up'}</button></p>
+          {!reset && <>
+            <p className="auth__or">Or</p>
+            <button type="button" className="btn btn--white auth__google" onClick={signIn}><Img src={IMG.mascot.google} fallback={<b>G</b>} />{mobile ? 'Sign in with Google' : 'Sign in using your google account'}</button>
+          </>}
         </div>
         <div className="auth__fields">
-          {up && <><label>Full Name<input placeholder="Ex. Juan P. Dela Cruz Jr." required /></label>
-            <label>{phone ? 'Phone' : 'Email'}<input type={phone ? 'tel' : 'email'} placeholder={phone ? '09XX XXX XXXX' : 'Ex. juanpdelacruzjr1@gmail.com'} required /></label></>}
-          {!up && <label>User Id<input placeholder="Ex. A233" required /></label>}
-          <label>Password
-            <span className="pw"><input type={show ? 'text' : 'password'} value={pw} onChange={(e) => setPw(e.target.value)} required minLength={up ? 8 : 1} />
-              <button type="button" className="link" onClick={() => setShow(!show)}>{show ? 'Hide' : 'Show'}</button></span>
-          </label>
+          {up && (mobile
+            ? <div className="auth__names">{field('user', 'First Name', {})}{field('user', 'Last Name', {})}</div>
+            : field('user', 'Full Name', { placeholder: 'Ex. Juan P. Dela Cruz Jr.' }))}
+          {up && field('mail', phone ? 'Phone Number' : 'Email', { key: phone ? 'tel' : 'email', type: phone ? 'tel' : 'email', placeholder: phone ? 'Ex. 09XXXXXXXXX' : 'Ex. juanpdelacruzjr1@gmail.com' })}
+          {reset && field('mail', 'Email', { type: 'email', placeholder: 'Ex. juanpdelacruzjr1@gmail.com' })}
+          {mode === 'in' && field('user', 'User ID', { placeholder: 'Ex. A233' })}
+          {!reset && field('lock', 'Password', { type: show ? 'text' : 'password', value: pw, onChange: (e) => setPw(e.target.value), placeholder: '************' }, eye)}
           {up && <>
             <div className={`meter meter--${strength}`}><i /><small>{strength} Password</small></div>
-            <small className="muted">Minimum of 8 characters · at least 1 uppercase · at least 1 number · at least 1 special character</small>
-            <label>Confirm password<input type="password" required /></label>
-            <label className="check"><input type="checkbox" required /> I have read and agree with the terms and services of the website</label>
+            <div className="auth__rules">{rules.map(([text, ok]) => <span key={text} className={ok ? 'ok' : ''}>{text}</span>)}</div>
+            {field('lock', 'Confirm password', { type: show ? 'text' : 'password', value: confirm, onChange: (e) => setConfirm(e.target.value), placeholder: '************' }, eye)}
           </>}
+         {!reset && <label className="check"><input type="checkbox" required /> I have read and agree with the terms and services of the website</label>}
+          {msg && <p className="red" role="alert">{msg}</p>}
           <div className="auth__btns">
-            {up && <button type="button" className="btn btn--white btn--sm" onClick={() => setPhone(!phone)}>{phone ? 'Use email instead' : 'Use phone number instead'}</button>}
-            <button className="btn btn--green btn--sm" type="submit">{up ? 'Sign Up' : 'Log in'}</button>
+            {up && !mobile && <button type="button" className="btn btn--white" onClick={() => setPhone(!phone)}>{phone ? 'Use email instead' : 'Use phone number instead'}</button>}
+            <button className="btn btn--white auth__submit" type="submit">{reset ? 'Send reset link' : up ? (mobile ? 'Create Account' : 'Sign Up') : 'Log In'}</button>
           </div>
-          {!up && <small className="muted">Forgot password?</small>}
-        </div>
+          {mode === 'in' && <button type="button" className="link auth__forgot" onClick={() => go('reset')}>Forgot password</button>}
+          </div>
       </form>
     </div>
   );
