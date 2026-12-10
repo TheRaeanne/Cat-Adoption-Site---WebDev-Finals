@@ -8,8 +8,16 @@ const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; 
 
 function normalizeUser(adopter) {
   if (!adopter) return null;
+
+  const firstName = adopter.first_name || adopter.firstName || '';
+  const lastName = adopter.last_name || adopter.lastName || '';
+  const combinedName = [firstName, lastName].filter(Boolean).join(' ').trim();
+  const fullName = combinedName || adopter.full_name || adopter.name || '';
+
   return {
-    name: adopter.full_name || adopter.name || '',
+    firstName,
+    lastName,
+    name: fullName,
     userId: adopter.adopter_id != null
       ? String(adopter.adopter_id)
       : adopter.id != null
@@ -26,6 +34,7 @@ function normalizeUser(adopter) {
     bio: adopter.bio || '',
   };
 }
+
 
 export function AppProvider({ children }) {
   const [theme, setTheme] = useState(() => load('py-theme', 'light'));
