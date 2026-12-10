@@ -276,7 +276,9 @@ export const Icon = ({ name, size = 20 }) => {
       </>
     ),
     edit: <path d="M4 20h4L19 9l-4-4L4 16v4z" {...p} />,
-    edit: <path d="M4 20h4L19 9l-4-4L4 16v4z" {...p} />,
+    lock: <><rect x="5" y="11" width="14" height="10" rx="2" {...p} /><path d="M8 11V8a4 4 0 0 1 8 0v3" {...p} /></>,
+    eye: <><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6z" {...p} /><circle cx="12" cy="12" r="3" {...p} /></>,
+    eyeOff: <path d="M3 10c4 6 14 6 18 0M6 13.5L4.5 16M12 15v3M18 13.5l1.5 2.5" {...p} />,
     trash: <path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13" {...p} />,
     pin: (
       <>

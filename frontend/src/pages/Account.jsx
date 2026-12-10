@@ -10,106 +10,140 @@ function Auth() {
   const { signIn } = useApp();
   const [mode, setMode] = useState('up');
   const [pw, setPw] = useState('');
+  const [confirm, setConfirm] = useState('');
   const [show, setShow] = useState(false);
   const [phone, setPhone] = useState(false);
-  const strength = pw.length > 11 && /[A-Z]/.test(pw) && /[0-9]/.test(pw) ? 'Strong' : pw.length > 7 ? 'Medium' : 'Weak';
+  const [msg, setMsg] = useState('');
   const up = mode === 'up';
+  const reset = mode === 'reset';
+  const mobile = window.matchMedia('(max-width: 700px)').matches;
+  const rules = [
+    ['Minimum of 8 characters', pw.length >= 8],
+    ['At least 1 digit', /\d/.test(pw)],
+    ['At least 1 uppercase', /[A-Z]/.test(pw)],
+    ['At least 1 special character', /[^A-Za-z0-9]/.test(pw)],
+  ];
+  const met = rules.filter((r) => r[1]).length;
+  const strength = met === 4 ? 'Strong' : met === 3 ? 'Medium' : 'Weak';
+  const go = (m) => { setMode(m); setPw(''); setConfirm(''); setMsg(''); };
+  const submit = (e) => {
+    e.preventDefault();
+    if (reset) return setMsg('Demo only: no reset email is sent yet.');
+    if (up && met < 4) return setMsg('Please meet all the password rules.');
+    if (up && pw !== confirm) return setMsg("Passwords don't match.");
+    signIn();
+  };
+  const field = (icon, label, props, extra) => (
+    <label className="auth__field">
+      {!mobile && <><Icon name={icon} size={24} /><span>{label}</span></>}
+      <input aria-label={label} required {...props} placeholder={mobile ? label : props.placeholder} />
+      {extra}
+    </label>
+  );
+  const eye = <button type="button" className="auth__eye" aria-label={show ? 'Hide password' : 'Show password'} onClick={() => setShow(!show)}><Icon name={show ? 'eye' : 'eyeOff'} size={24} /></button>;
 
   return (
     <div data-accent="orange">
-      <section className="page-head"><h1>Join us and find your <i className="blue">purr-tner!</i></h1></section>
-      <form className="auth" onSubmit={(e) => { e.preventDefault(); signIn(); }}>
-        {/* IMAGE: IMG.mascot.auth */}
+      <section className="page-head auth-h"><h1>Join us and find your <br /><i className="blue">purr-tner!</i></h1></section>
+      <form className="auth" data-mode={mode} onSubmit={submit}>
         <Mascot className="auth__cat" src={IMG.mascot.auth} />
         <div className="auth__title">
-          <h2>{up ? <>Sign up to Pawsitively <i>Yours</i></> : <>Log In to Pawsitively <i>Yours</i></>}</h2>
-          <p>{up ? 'Already have an account?' : "Don't have an account?"} <button type="button" className="link" onClick={() => setMode(up ? 'in' : 'up')}>{up ? 'Login' : 'Sign up'}</button></p>
-          <p className="muted">Or</p>
-          <button type="button" className="btn btn--white" onClick={signIn}><b>G</b> Sign in using your google account</button>
+          <h2>{up ? 'Sign up to' : reset ? 'Reset your' : 'Log In to'} Pawsitively <i>Yours</i>{reset && ' password'}</h2>
+          <p className="auth__switch">{up ? 'Already have an account?' : reset ? 'Remembered it?' : "Don't have an account?"} <button type="button" className="link" onClick={() => go(up || reset ? 'in' : 'up')}>{up || reset ? 'Login' : 'Sign up'}</button></p>
+          {!reset && <>
+            <p className="auth__or">Or</p>
+            <button type="button" className="btn btn--white auth__google" onClick={signIn}><Img src={IMG.mascot.google} fallback={<b>G</b>} />{mobile ? 'Sign in with Google' : 'Sign in using your google account'}</button>
+          </>}
         </div>
         <div className="auth__fields">
-          {up && <><label>Full Name<input placeholder="Ex. Juan P. Dela Cruz Jr." required /></label>
-            <label>{phone ? 'Phone' : 'Email'}<input type={phone ? 'tel' : 'email'} placeholder={phone ? '09XX XXX XXXX' : 'Ex. juanpdelacruzjr1@gmail.com'} required /></label></>}
-          {!up && <label>User Id<input placeholder="Ex. A233" required /></label>}
-          <label>Password
-            <span className="pw"><input type={show ? 'text' : 'password'} value={pw} onChange={(e) => setPw(e.target.value)} required minLength={up ? 8 : 1} />
-              <button type="button" className="link" onClick={() => setShow(!show)}>{show ? 'Hide' : 'Show'}</button></span>
-          </label>
+          {up && (mobile
+            ? <div className="auth__names">{field('user', 'First Name', {})}{field('user', 'Last Name', {})}</div>
+            : field('user', 'Full Name', { placeholder: 'Ex. Juan P. Dela Cruz Jr.' }))}
+          {up && field('mail', phone ? 'Phone Number' : 'Email', { key: phone ? 'tel' : 'email', type: phone ? 'tel' : 'email', placeholder: phone ? 'Ex. 09XXXXXXXXX' : 'Ex. juanpdelacruzjr1@gmail.com' })}
+          {reset && field('mail', 'Email', { type: 'email', placeholder: 'Ex. juanpdelacruzjr1@gmail.com' })}
+          {mode === 'in' && field('user', 'User ID', { placeholder: 'Ex. A233' })}
+          {!reset && field('lock', 'Password', { type: show ? 'text' : 'password', value: pw, onChange: (e) => setPw(e.target.value), placeholder: '************' }, eye)}
           {up && <>
             <div className={`meter meter--${strength}`}><i /><small>{strength} Password</small></div>
-            <small className="muted">Minimum of 8 characters · at least 1 uppercase · at least 1 number · at least 1 special character</small>
-            <label>Confirm password<input type="password" required /></label>
-            <label className="check"><input type="checkbox" required /> I have read and agree with the terms and services of the website</label>
+            <div className="auth__rules">{rules.map(([text, ok]) => <span key={text} className={ok ? 'ok' : ''}>{text}</span>)}</div>
+            {field('lock', 'Confirm password', { type: show ? 'text' : 'password', value: confirm, onChange: (e) => setConfirm(e.target.value), placeholder: '************' }, eye)}
           </>}
+         {!reset && <label className="check"><input type="checkbox" required /> I have read and agree with the terms and services of the website</label>}
+          {msg && <p className="red" role="alert">{msg}</p>}
           <div className="auth__btns">
-            {up && <button type="button" className="btn btn--white btn--sm" onClick={() => setPhone(!phone)}>{phone ? 'Use email instead' : 'Use phone number instead'}</button>}
-            <button className="btn btn--green btn--sm" type="submit">{up ? 'Sign Up' : 'Log in'}</button>
+            {up && !mobile && <button type="button" className="btn btn--white" onClick={() => setPhone(!phone)}>{phone ? 'Use email instead' : 'Use phone number instead'}</button>}
+            <button className="btn btn--white auth__submit" type="submit">{reset ? 'Send reset link' : up ? (mobile ? 'Create Account' : 'Sign Up') : 'Log In'}</button>
           </div>
-          {!up && <small className="muted">Forgot password?</small>}
-        </div>
+          {mode === 'in' && <button type="button" className="link auth__forgot" onClick={() => go('reset')}>Forgot password</button>}
+          </div>
       </form>
     </div>
   );
 }
 
-const EMPTY_PET = { type: '', age: '', gender: '', breed: '', since: '', vaccinated: '', traits: '' };
+const EMPTY_PET = { type: '', age: '', gender: '', breed: '', status: '', since: '', vaccinated: '', traits: '' };
 
 // ===== Profile =====
 function Profile() {
-  const { user, updateUser, signOut, bookmarks, toggleBookmark, pets, addPet, removePet, adoptions } = useApp();
-  const { state } = useLocation();
+  const { user, updateUser, signOut, bookmarks, toggleBookmark, pets, addPet, removePet, adoptions } = useApp();  const { state } = useLocation();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(user);
   const [addingPet, setAddingPet] = useState(false);
   const [pet, setPet] = useState(EMPTY_PET);
+  const [drafts] = useState(() => Object.keys(localStorage).filter((k) => k.startsWith('py-draft-')).map((k) => { try { return { ...JSON.parse(localStorage.getItem(k)), id: k.slice(9) }; } catch { return null; } }).filter((d) => d && getCat(d.id)).sort((a, b) => (b._saved || 0) - (a._saved || 0)));
 
   useEffect(() => { if (state?.scroll) setTimeout(() => document.getElementById(state.scroll)?.scrollIntoView({ behavior: 'smooth' }), 80); }, [state]);
 
-  const field = (k, label, type = 'text') => (
-    <label className="pd__f">{label}
-      {editing ? <input type={type} value={draft[k] || ''} onChange={(e) => setDraft({ ...draft, [k]: e.target.value })} /> : <span>{user[k]}</span>}
+  const startEdit = () => { setDraft(user); setEditing(true); };
+  const field = (k, label, icon, type = 'text') => (
+    <label className="pd__f"><small>{icon && <Icon name={icon} size={16} />}{label}</small>
+      {editing
+        ? <span><input type={type} value={draft[k] || ''} onChange={(e) => setDraft({ ...draft, [k]: e.target.value })} /><Icon name="edit" size={14} /></span>
+        : <span onClick={startEdit}>{user[k]}<Icon name="edit" size={14} /></span>}
     </label>
   );
 
   return (
     <div className="profile-page" data-accent="orange">
       <h1 className="hello">Hey, {user.name.split(' ').slice(0, 2).join(' ')}!</h1>
-      {/* IMAGE: IMG.profile.cover */}
       <div className="cover"><Img src={IMG.profile.cover} className="fill" /></div>
       <div className="idcard">
-        {/* IMAGE: IMG.profile.avatar */}
         <span className="avatar avatar--lg"><Img src={IMG.profile.avatar} className="fill" fallback={user.name[0]} /></span>
-        <h2>{user.name}</h2><small>User ID: {user.userId}</small><p>{user.bio}</p>
+        <h2><Paw size={28} color="var(--green)" /> {user.name}</h2><small>User ID: {user.userId}</small><p>{user.bio}</p>
         <div className="idcard__btns">
-          <button className="btn btn--orange btn--sm" onClick={() => { setDraft(user); setEditing(true); }}>Edit profile</button>
+          <button className={`btn ${editing ? 'btn--green' : 'btn--orange'} btn--sm`} onClick={startEdit}><Icon name="edit" size={14} /> Edit profile</button>
           <button className="btn btn--cream btn--sm" onClick={signOut}>Sign out</button>
         </div>
       </div>
 
       {adoptions.length > 0 && (
         <div className="status">
-          <Icon name="mail" size={26} />
+          <Icon name="mail" size={44} />
           <p><b>Adoption Status: Pending</b><br />Your adoption status has been successfully sent to your chosen shelter. Please wait for the shelter's point person to reach out to you.</p>
         </div>
       )}
+      {drafts.map((d) => { const c = getCat(d.id); return (
+        <div className="status" key={d.id}>
+          <Icon name="mail" size={44} />
+          <p><b>Draft Saved: {c.name}</b><br />Your request for {c.name} was saved{d._saved ? ` on ${new Date(d._saved).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' })}` : ''}. <Link to={`/adoption/${d.id}/apply`} className="link">Continue your request</Link></p>        </div>
+      ); })}
 
-      <h3 className="sec-h"><Icon name="user" size={16} /> Personal Public Data {editing && <em>Editing</em>}</h3>
+      <h3 className="sec-h"><Icon name="user" size={30} /> Personal Public Data {editing && <em><Paw size={16} color="var(--green)" /> Editing</em>}</h3>
       <div className="pd">
         <div className="pd__grid">
-          {field('email', 'Email Address', 'email')}{field('birthday', 'Birthday')}
-          {field('phone', 'Phone Number', 'tel')}{field('age', 'Age')}
-          {field('address', 'Address')}{field('gender', 'Gender')}
-          {editing && field('bio', 'Edit Bio')}
+          <div>{field('email', 'Email Address', 'mail', 'email')}{field('phone', 'Phone Number', 'phone', 'tel')}{field('address', 'Address', 'pin')}</div>
+          <div>{editing && field('name', 'Name', 'user')}<div>{field('birthday', 'Birthdate', 'cake')}{field('age', 'Age')}</div>{field('gender', 'Gender')}</div>
+          {editing && <div style={{ gridColumn: '1 / -1' }}>{field('bio', 'Edit Bio')}</div>}
         </div>
         {editing && <div className="pd__btns"><button className="btn btn--cream btn--sm" onClick={() => setEditing(false)}>Cancel</button><button className="btn btn--green btn--sm" onClick={() => { updateUser(draft); setEditing(false); }}>Save Profile</button></div>}
       </div>
 
-      <h3 className="sec-h"><Paw size={16} color="var(--orange)" /> Pet History</h3>
+      <h3 className="sec-h" style={{ '--c': 'var(--orange)' }}><Paw size={30} color="var(--orange)" /> Pet History</h3>
       <div className="pets">
         <button className="btn btn--orange btn--sm" onClick={() => setAddingPet(!addingPet)}>{addingPet ? 'Cancel' : 'Add Pet History'} <Icon name="plus" size={12} /></button>
         {addingPet && (
           <form className="pets__form" onSubmit={(e) => { e.preventDefault(); addPet(pet); setPet(EMPTY_PET); setAddingPet(false); }}>
-            {[['type', 'Type of pet'], ['age', 'Age'], ['gender', 'Gender'], ['breed', 'Breed'], ['vaccinated', 'Vaccinated?'], ['since', 'Since when'], ['traits', 'Traits']].map(([k, l]) => (
+            {[['type', 'Type of pet'], ['age', 'Age'], ['gender', 'Gender'], ['breed', 'Breed'], ['vaccinated', 'Vaccinated?'], ['since', 'Since when'], ['status', 'Deceased or alive?'], ['traits', 'Traits']].map(([k, l]) => (
               <input key={k} placeholder={l} aria-label={l} required value={pet[k]} onChange={(e) => setPet({ ...pet, [k]: e.target.value })} />
             ))}
             <button className="btn btn--orange btn--sm" type="submit">Save to pet history</button>
@@ -119,18 +153,16 @@ function Profile() {
           {pets.length === 0 && <li className="muted">No pets added yet.</li>}
           {pets.map((p, i) => (
             <li key={i}>
-              <Paw size={14} color="var(--orange)" />
-              {[p.type, p.age, p.gender, p.breed, p.vaccinated, p.since].map((x, j) => <span key={j} className="tag tag--peach">{x}</span>)}
-              <span className="tag tag--blue">{p.traits}</span>
-              <button aria-label="Remove pet" onClick={() => removePet(i)}><Icon name="trash" size={14} /></button>
+              <span className="tag tag--peach"><Paw size={14} color="var(--orange)" /> {p.type}</span>
+              {[p.age, p.gender, p.breed, p.status, p.since, p.vaccinated, ...(p.traits || '').split(',').map((t) => t.trim())].filter(Boolean).map((x, j) => <span key={j} className="tag tag--peach">{x}</span>)}
+              <button aria-label="Remove pet" onClick={() => removePet(i)}><Icon name="trash" size={18} /></button>
             </li>
           ))}
         </ul>
       </div>
 
-      <h3 className="sec-h" id="bookmarks"><Icon name="bookmark" size={16} /> Bookmarks</h3>
+      <h3 className="sec-h" id="bookmarks" style={{ '--c': 'var(--green)' }}><Icon name="bookmark" size={30} /> Bookmarks</h3>
       <div className="bm-grid">
-        {bookmarks.length === 0 && <p className="empty">No bookmarks yet. <Link to="/adoption">Find a cat</Link> and tap the bookmark icon.</p>}
         {bookmarks.map((id) => getCat(id)).filter(Boolean).map((c) => (
           <article key={c.id} className="mini-card hover-lift">
             <CatPhoto cat={c} /><h3>{c.name}</h3><small>{c.breed}</small>
