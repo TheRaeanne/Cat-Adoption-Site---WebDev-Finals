@@ -35,7 +35,6 @@ function normalizeUser(adopter) {
   };
 }
 
-
 export function AppProvider({ children }) {
   const [theme, setTheme] = useState(() => load('py-theme', 'light'));
   const [user, setUser] = useState(() => load('py-user', null));
