@@ -6,6 +6,48 @@ import CatChips from '../components/CatChips.jsx';
 import { catPhoto } from '../images.js';
 import { getCat } from '../data.js';
 
+// Per-cat photo tuning: x = left/right, y = up/down, cat = zoom (1 = normal).
+// Only list cats that need a fix. Cats not listed use the defaults.
+const PHOTO = {
+  mochi: { x: '0%', y: '12%', cat: 1 },
+  luna: { x: '0%', y: '30%', cat: 1.5 },
+  oreo: { x: '0%', y: '34%', cat: 1.5 },
+  bella: { x: '0%', y: '0%', cat: 1 },
+  nala: { x: '0%', y: '0%', cat: 1 },
+  tiger: { x: '-30%', y: '34%', cat: 1.5, mx: '-12%', my: '34%', mcat: 1.5 },
+  pepper: { x: '0%', y: '0%', cat: 1 },
+  mimi: { x: '0%', y: '0%', cat: 1 },
+  ash: { x: '0%', y: '0%', cat: 1 },
+  biscuit: { x: '26%', y: '34%', cat: 1.5, mx: '6%', my: '34%', mcat: 1.5 },
+  felix: { x: '0%', y: '0%', cat: 1 },
+  snowball: { x: '0%', y: '0%', cat: .85 },
+  zeus: { x: '0%', y: '0%', cat: 1 },
+  daisy: { x: '0%', y: '12%', cat: 1 },
+  milo: { x: '0%', y: '0%', cat: 1 },
+  princess: { x: '0%', y: '0%', cat: 1 },
+  shadow: { x: '0%', y: '0%', cat: 1 },
+  misty: { x: '0%', y: '0%', cat: 1 },
+  rusty: { x: '30%', y: '36%', cat: 1.5, mx: '12%', my: '36%', mcat: 1.5 },
+  bean: { x: '0%', y: '0%', cat: 1 },
+  cookie: { x: '0%', y: '0%', cat: 1 },
+  smokey: { x: '0%', y: '0%', cat: 1 },
+  lucky: { x: '0%', y: '0%', cat: 1 },
+  hussy: { x: '0%', y: '0%', cat: 1 },
+  'asteroid-destroyer': { x: '0%', y: '0%', cat: 1 },
+  chip: { x: '0%', y: '12%', cat: 1 },
+  gaston: { x: '0%', y: '0%', cat: 1 },
+  ben: { x: '0%', y: '0%', cat: 1 },
+  brutus: { x: '0%', y: '0%', cat: 1 },
+  chonky: { x: '0%', y: '0%', cat: 1 },
+  'dryer-lint': { x: '0%', y: '12%', cat: 1 },
+  ow: { x: '36%', y: '12%', cat: 1, mx: '24%', my: '12%', mcat: 1 },
+  'wally-bayola': { x: '0%', y: '0%', cat: 1 },
+  meowlody: { x: '0%', y: '0%', cat: 1 },
+  purrsephone: { x: '0%', y: '12%', cat: 1, mx: '6%', my: '12%', mcat: 1 },
+  job: { x: '0%', y: '0%', cat: 1 },
+  'mimi-2': { x: '0%', y: '0%', cat: 1 },
+};
+
 export default function CatProfile() {
   const { id } = useParams();
   const nav = useNavigate();
@@ -29,10 +71,11 @@ export default function CatProfile() {
 
   if (!cat) return <section className="page-head"><h1 className="blue">Cat not found</h1><Link to="/adoption" className="btn btn--green">Back to feed</Link></section>;
   const on = isBookmarked(cat.id);
+  const t = PHOTO[cat.id] || {};
 
   return (
-    <article className="profile" data-accent="green">
-      <button className="round round--blue back" aria-label="Back to feed" onClick={() => nav('/adoption')}><Icon name="left" /></button>
+      <article className="profile" data-accent="green" style={{ '--x': t.x, '--y': t.y, '--cat': t.cat, '--mx': t.mx, '--my': t.my, '--mcat': t.mcat }}>
+        <button className="round round--blue back" aria-label="Back to feed" onClick={() => nav('/adoption')}><Icon name="left" /></button>
       <CatPhoto cat={cat} n={shots[cur]} className="profile__photo">
         {shots.length > 1 && (
           <div className="photo-dots">
@@ -43,7 +86,7 @@ export default function CatProfile() {
       <div className="profile__title">
         <h1>{cat.name}</h1>
         <button className={`bm bm--lg ${on ? 'on' : ''} ${pop ? 'pop' : ''}`} aria-pressed={on} aria-label={on ? 'Remove bookmark' : 'Add bookmark'}
-          onClick={() => { toggleBookmark(cat.id); setPop(true); setTimeout(() => setPop(false), 400); }}><Icon name="bookmarkHeart" size={56} /></button>
+          onClick={() => { toggleBookmark(cat.id); setPop(true); setTimeout(() => setPop(false), 400); }}><Icon name="bookmarkHeart" size={44} /></button>
       </div>
       <p className="profile__sub">{cat.breed} <span>●</span> {cat.color}</p>
       <CatChips cat={cat} />
@@ -55,7 +98,7 @@ export default function CatProfile() {
       {/* EDIT DESCRIPTION: change each cat's text in src/catDescriptions.js */}
       <p className="profile__desc">{cat.description}</p>
       <div className="profile__cta">
-        <button className="btn btn--green" onClick={() => toggleBookmark(cat.id)}><Icon name={on ? 'bookmark' : 'bookmarkO'} size={14} /> {on ? 'Bookmarked' : 'Add to bookmarks'}</button>
+        <button className="btn btn--green" onClick={() => toggleBookmark(cat.id)}><Icon name={on ? 'bookmark' : 'bookmarkO'} size={14} /> {on ? 'Bookmarked' : <><span className="hide-sm">Add to bookmarks</span><span className="show-sm">Bookmark</span></>}</button>
         <Link to={`/adoption/${cat.id}/apply`} className="btn btn--green">Adopt me!</Link>
       </div>
     </article>
