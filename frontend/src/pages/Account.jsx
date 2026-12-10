@@ -81,64 +81,69 @@ function Auth() {
   );
 }
 
-const EMPTY_PET = { type: '', age: '', gender: '', breed: '', since: '', vaccinated: '', traits: '' };
+const EMPTY_PET = { type: '', age: '', gender: '', breed: '', status: '', since: '', vaccinated: '', traits: '' };
 
 // ===== Profile =====
 function Profile() {
-  const { user, updateUser, signOut, bookmarks, toggleBookmark, pets, addPet, removePet, adoptions } = useApp();
-  const { state } = useLocation();
+  const { user, updateUser, signOut, bookmarks, toggleBookmark, pets, addPet, removePet, adoptions } = useApp();  const { state } = useLocation();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(user);
   const [addingPet, setAddingPet] = useState(false);
   const [pet, setPet] = useState(EMPTY_PET);
+  const [drafts] = useState(() => Object.keys(localStorage).filter((k) => k.startsWith('py-draft-')).map((k) => { try { return { ...JSON.parse(localStorage.getItem(k)), id: k.slice(9) }; } catch { return null; } }).filter((d) => d && getCat(d.id)).sort((a, b) => (b._saved || 0) - (a._saved || 0)));
 
   useEffect(() => { if (state?.scroll) setTimeout(() => document.getElementById(state.scroll)?.scrollIntoView({ behavior: 'smooth' }), 80); }, [state]);
 
-  const field = (k, label, type = 'text') => (
-    <label className="pd__f">{label}
-      {editing ? <input type={type} value={draft[k] || ''} onChange={(e) => setDraft({ ...draft, [k]: e.target.value })} /> : <span>{user[k]}</span>}
+  const startEdit = () => { setDraft(user); setEditing(true); };
+  const field = (k, label, icon, type = 'text') => (
+    <label className="pd__f"><small>{icon && <Icon name={icon} size={16} />}{label}</small>
+      {editing
+        ? <span><input type={type} value={draft[k] || ''} onChange={(e) => setDraft({ ...draft, [k]: e.target.value })} /><Icon name="edit" size={14} /></span>
+        : <span onClick={startEdit}>{user[k]}<Icon name="edit" size={14} /></span>}
     </label>
   );
 
   return (
     <div className="profile-page" data-accent="orange">
       <h1 className="hello">Hey, {user.name.split(' ').slice(0, 2).join(' ')}!</h1>
-      {/* IMAGE: IMG.profile.cover */}
       <div className="cover"><Img src={IMG.profile.cover} className="fill" /></div>
       <div className="idcard">
-        {/* IMAGE: IMG.profile.avatar */}
         <span className="avatar avatar--lg"><Img src={IMG.profile.avatar} className="fill" fallback={user.name[0]} /></span>
-        <h2>{user.name}</h2><small>User ID: {user.userId}</small><p>{user.bio}</p>
+        <h2><Paw size={28} color="var(--green)" /> {user.name}</h2><small>User ID: {user.userId}</small><p>{user.bio}</p>
         <div className="idcard__btns">
-          <button className="btn btn--orange btn--sm" onClick={() => { setDraft(user); setEditing(true); }}>Edit profile</button>
+          <button className={`btn ${editing ? 'btn--green' : 'btn--orange'} btn--sm`} onClick={startEdit}><Icon name="edit" size={14} /> Edit profile</button>
           <button className="btn btn--cream btn--sm" onClick={signOut}>Sign out</button>
         </div>
       </div>
 
       {adoptions.length > 0 && (
         <div className="status">
-          <Icon name="mail" size={26} />
+          <Icon name="mail" size={44} />
           <p><b>Adoption Status: Pending</b><br />Your adoption status has been successfully sent to your chosen shelter. Please wait for the shelter's point person to reach out to you.</p>
         </div>
       )}
+      {drafts.map((d) => { const c = getCat(d.id); return (
+        <div className="status" key={d.id}>
+          <Icon name="mail" size={44} />
+          <p><b>Draft Saved: {c.name}</b><br />Your request for {c.name} was saved{d._saved ? ` on ${new Date(d._saved).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' })}` : ''}. <Link to={`/adoption/${d.id}/apply`} className="link">Continue your request</Link></p>        </div>
+      ); })}
 
-      <h3 className="sec-h"><Icon name="user" size={16} /> Personal Public Data {editing && <em>Editing</em>}</h3>
+      <h3 className="sec-h"><Icon name="user" size={30} /> Personal Public Data {editing && <em><Paw size={16} color="var(--green)" /> Editing</em>}</h3>
       <div className="pd">
         <div className="pd__grid">
-          {field('email', 'Email Address', 'email')}{field('birthday', 'Birthday')}
-          {field('phone', 'Phone Number', 'tel')}{field('age', 'Age')}
-          {field('address', 'Address')}{field('gender', 'Gender')}
-          {editing && field('bio', 'Edit Bio')}
+          <div>{field('email', 'Email Address', 'mail', 'email')}{field('phone', 'Phone Number', 'phone', 'tel')}{field('address', 'Address', 'pin')}</div>
+          <div>{editing && field('name', 'Name', 'user')}<div>{field('birthday', 'Birthdate', 'cake')}{field('age', 'Age')}</div>{field('gender', 'Gender')}</div>
+          {editing && <div style={{ gridColumn: '1 / -1' }}>{field('bio', 'Edit Bio')}</div>}
         </div>
         {editing && <div className="pd__btns"><button className="btn btn--cream btn--sm" onClick={() => setEditing(false)}>Cancel</button><button className="btn btn--green btn--sm" onClick={() => { updateUser(draft); setEditing(false); }}>Save Profile</button></div>}
       </div>
 
-      <h3 className="sec-h"><Paw size={16} color="var(--orange)" /> Pet History</h3>
+      <h3 className="sec-h" style={{ '--c': 'var(--orange)' }}><Paw size={30} color="var(--orange)" /> Pet History</h3>
       <div className="pets">
         <button className="btn btn--orange btn--sm" onClick={() => setAddingPet(!addingPet)}>{addingPet ? 'Cancel' : 'Add Pet History'} <Icon name="plus" size={12} /></button>
         {addingPet && (
           <form className="pets__form" onSubmit={(e) => { e.preventDefault(); addPet(pet); setPet(EMPTY_PET); setAddingPet(false); }}>
-            {[['type', 'Type of pet'], ['age', 'Age'], ['gender', 'Gender'], ['breed', 'Breed'], ['vaccinated', 'Vaccinated?'], ['since', 'Since when'], ['traits', 'Traits']].map(([k, l]) => (
+            {[['type', 'Type of pet'], ['age', 'Age'], ['gender', 'Gender'], ['breed', 'Breed'], ['vaccinated', 'Vaccinated?'], ['since', 'Since when'], ['status', 'Deceased or alive?'], ['traits', 'Traits']].map(([k, l]) => (
               <input key={k} placeholder={l} aria-label={l} required value={pet[k]} onChange={(e) => setPet({ ...pet, [k]: e.target.value })} />
             ))}
             <button className="btn btn--orange btn--sm" type="submit">Save to pet history</button>
@@ -148,18 +153,16 @@ function Profile() {
           {pets.length === 0 && <li className="muted">No pets added yet.</li>}
           {pets.map((p, i) => (
             <li key={i}>
-              <Paw size={14} color="var(--orange)" />
-              {[p.type, p.age, p.gender, p.breed, p.vaccinated, p.since].map((x, j) => <span key={j} className="tag tag--peach">{x}</span>)}
-              <span className="tag tag--blue">{p.traits}</span>
-              <button aria-label="Remove pet" onClick={() => removePet(i)}><Icon name="trash" size={14} /></button>
+              <span className="tag tag--peach"><Paw size={14} color="var(--orange)" /> {p.type}</span>
+              {[p.age, p.gender, p.breed, p.status, p.since, p.vaccinated, ...(p.traits || '').split(',').map((t) => t.trim())].filter(Boolean).map((x, j) => <span key={j} className="tag tag--peach">{x}</span>)}
+              <button aria-label="Remove pet" onClick={() => removePet(i)}><Icon name="trash" size={18} /></button>
             </li>
           ))}
         </ul>
       </div>
 
-      <h3 className="sec-h" id="bookmarks"><Icon name="bookmark" size={16} /> Bookmarks</h3>
+      <h3 className="sec-h" id="bookmarks" style={{ '--c': 'var(--green)' }}><Icon name="bookmark" size={30} /> Bookmarks</h3>
       <div className="bm-grid">
-        {bookmarks.length === 0 && <p className="empty">No bookmarks yet. <Link to="/adoption">Find a cat</Link> and tap the bookmark icon.</p>}
         {bookmarks.map((id) => getCat(id)).filter(Boolean).map((c) => (
           <article key={c.id} className="mini-card hover-lift">
             <CatPhoto cat={c} /><h3>{c.name}</h3><small>{c.breed}</small>
