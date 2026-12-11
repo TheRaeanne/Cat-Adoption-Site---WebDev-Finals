@@ -1,5 +1,6 @@
 const express = require('express');
 const db = require('../db');
+const { requireShelterKey } = require('../authHelpers');
 
 const router = express.Router();
 
@@ -19,11 +20,13 @@ router.get('/', (req, res) => {
   res.json({ categories, faqs });
 });
 
-// POST /api/faqs
-router.post('/', (req, res) => {
-  const question = req.body.question?.trim();
-  const answer = req.body.answer?.trim();
-  const category = req.body.category?.trim();
+// POST /api/faqs  (shelter/admin only: send the x-shelter-key header)
+router.post('/', requireShelterKey, (req, res) => {
+  const body = req.body || {};
+  const text = (v) => (typeof v === 'string' ? v.trim() : '');
+  const question = text(body.question);
+  const answer = text(body.answer);
+  const category = text(body.category);
 
   if (!question || !answer || !category) {
     return res.status(400).json({ error: 'question, answer, and category are required' });

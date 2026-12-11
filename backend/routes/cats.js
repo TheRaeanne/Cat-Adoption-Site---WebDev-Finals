@@ -80,7 +80,8 @@ router.get('/', (req, res) => {
   }
 
   if (q.age) {
-    const range = AGE_GROUPS[String(q.age).toLowerCase()];
+    const ageKey = String(q.age).toLowerCase();
+    const range = Object.hasOwn(AGE_GROUPS, ageKey) ? AGE_GROUPS[ageKey] : null;
     if (!range) return bad(`age must be one of: ${Object.keys(AGE_GROUPS).join(', ')}.`);
     where.push('c.age_months BETWEEN ? AND ?');
     params.push(range[0], range[1]);
@@ -110,7 +111,7 @@ router.get('/', (req, res) => {
 
   const limit = Math.min(Math.max(parseInt(q.limit, 10) || 12, 1), 50);
   const offset = Math.max(parseInt(q.offset, 10) || 0, 0);
-  const orderBy = SORTS[q.sort] || SORTS.newest;
+  const orderBy = Object.hasOwn(SORTS, q.sort) ? SORTS[q.sort] : SORTS.newest;
   const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
 
   const from = `FROM cats c JOIN shelters s ON s.shelter_id = c.shelter_id ${LATEST_MEDICAL} ${whereSql}`;

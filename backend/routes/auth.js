@@ -5,6 +5,28 @@ const db = require('../db');
 
 const router = express.Router();
 
+// Pet history table. IF NOT EXISTS means nothing is wiped and no migration is needed.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS pet_history (
+    pet_id     INTEGER PRIMARY KEY,
+    adopter_id INTEGER NOT NULL REFERENCES adopters(adopter_id),
+    type       TEXT NOT NULL,
+    age        TEXT,
+    gender     TEXT,
+    breed      TEXT,
+    vaccinated TEXT,
+    since      TEXT,
+    status     TEXT,
+    traits     TEXT,
+    created_at TEXT
+  );
+  CREATE INDEX IF NOT EXISTS idx_pet_history_adopter ON pet_history(adopter_id);
+`);
+
+const PET_FIELDS = ['type', 'age', 'gender', 'breed', 'vaccinated', 'since', 'status', 'traits'];
+const MAX_PETS = 50;
+const nowManila = () => new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Manila' });
+
 const isEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
 const clean = (v) => (typeof v === 'string' ? v.trim() : '');
 
@@ -38,6 +60,7 @@ function requireAuth(req, res, next) {
 
 // POST /api/auth/register
 router.post('/register', async (req, res) => {
+  if (!process.env.JWT_SECRET) return res.status(500).json({ error: 'JWT_SECRET is not set on the server.' });
   const b = req.body || {};
   const full_name = clean(b.full_name);
   const email = clean(b.email).toLowerCase();
@@ -112,7 +135,11 @@ router.get('/me', requireAuth, (req, res) => {
     )
     .all(req.adopterId);
 
-  res.json({ ...publicProfile(adopter), applications });
+  const pets = db
+    .prepare(`SELECT pet_id, ${PET_FIELDS.join(', ')} FROM pet_history WHERE adopter_id = ? ORDER BY pet_id`)
+    .all(req.adopterId);
+
+  res.json({ ...publicProfile(adopter), applications, pets });
 });
 
 // PATCH /api/auth/me  (edit name, contact number, address)
@@ -128,6 +155,41 @@ router.patch('/me', requireAuth, (req, res) => {
   db.prepare('UPDATE adopters SET full_name = ?, contact_number = ?, address = ? WHERE adopter_id = ?')
     .run(full_name, contact_number, address, req.adopterId);
   res.json({ message: 'Profile updated.', adopter: publicProfile({ ...current, full_name, contact_number, address }) });
+});
+
+// POST /api/auth/me/pets  (add one pet to the logged-in person's pet history)
+router.post('/me/pets', requireAuth, (req, res) => {
+  const b = req.body || {};
+  const text = (v) => (typeof v === 'number' ? String(v) : clean(v));
+  const pet = {};
+  for (const f of PET_FIELDS) pet[f] = text(b[f]).slice(0, f === 'traits' ? 300 : 100);
+
+  if (!pet.type) {
+    return res.status(400).json({ error: 'Validation failed', details: { type: 'Type of pet is required.' } });
+  }
+
+  const count = db.prepare('SELECT COUNT(*) AS n FROM pet_history WHERE adopter_id = ?').get(req.adopterId).n;
+  if (count >= MAX_PETS) return res.status(400).json({ error: `You can save up to ${MAX_PETS} pets.` });
+
+  const id = db
+    .prepare(
+      `INSERT INTO pet_history (adopter_id, ${PET_FIELDS.join(', ')}, created_at)
+       VALUES (?, ${PET_FIELDS.map(() => '?').join(', ')}, ?)`
+    )
+    .run(req.adopterId, ...PET_FIELDS.map((f) => pet[f]), nowManila()).lastInsertRowid;
+
+  res.status(201).json({ message: 'Pet saved.', pet: { pet_id: Number(id), ...pet } });
+});
+
+// DELETE /api/auth/me/pets/:id  (only your own pets)
+router.delete('/me/pets/:id', requireAuth, (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) return res.status(400).json({ error: 'Pet id must be a number.' });
+
+  const info = db.prepare('DELETE FROM pet_history WHERE pet_id = ? AND adopter_id = ?').run(id, req.adopterId);
+  if (!info.changes) return res.status(404).json({ error: 'Pet not found.' });
+
+  res.json({ message: 'Pet removed.', pet_id: id });
 });
 
 module.exports = router;

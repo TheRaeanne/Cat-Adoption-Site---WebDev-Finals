@@ -1,6 +1,7 @@
 const express = require('express');
 const db = require('../db');
 const { sendMail } = require('../mailer');
+const { adopterIdFromRequest, hasShelterKey, requireShelterKey } = require('../authHelpers');
 
 const router = express.Router();
 
@@ -13,6 +14,7 @@ const nowManila = () => new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Man
 // POST /api/applications
 router.post('/', async (req, res) => {
   const b = req.body || {};
+  const loggedInId = adopterIdFromRequest(req); // only set when a valid login token was sent
   const data = {
     cat_id: Number(b.cat_id),
     full_name: clean(b.full_name),
@@ -65,13 +67,17 @@ router.post('/', async (req, res) => {
   let applicationId;
   try {
     const save = db.transaction(() => {
-      const adopter = db.prepare('SELECT adopter_id FROM adopters WHERE email = ?').get(data.email);
+      const adopter = db.prepare('SELECT adopter_id, password_hash FROM adopters WHERE email = ?').get(data.email);
       let adopterId;
       if (adopter) {
         adopterId = adopter.adopter_id;
-        db.prepare(
-          'UPDATE adopters SET full_name = ?, contact_number = ?, address = ? WHERE adopter_id = ?'
-        ).run(data.full_name, data.contact_number, data.address, adopterId);
+        // Only refresh the saved profile for guest records, or when the owner is logged in.
+        // Otherwise anyone who knows a registered email could overwrite that person's details.
+        if (!adopter.password_hash || adopter.adopter_id === loggedInId) {
+          db.prepare(
+            'UPDATE adopters SET full_name = ?, contact_number = ?, address = ? WHERE adopter_id = ?'
+          ).run(data.full_name, data.contact_number, data.address, adopterId);
+        }
       } else {
         adopterId = db
           .prepare('INSERT INTO adopters (full_name, email, contact_number, address) VALUES (?, ?, ?, ?)')
@@ -173,8 +179,13 @@ router.post('/', async (req, res) => {
   });
 });
 
-// GET /api/applications/:id  (handy for testing and the success page)
+// GET /api/applications/:id
+// Private: only the applicant (logged in) or the shelter (x-shelter-key) may read it.
 router.get('/:id', (req, res) => {
+  const viewerId = adopterIdFromRequest(req);
+  const isShelter = hasShelterKey(req);
+  if (!viewerId && !isShelter) return res.status(401).json({ error: 'Please log in to view this application.' });
+
   const app = db
     .prepare(
       `SELECT a.*, c.name AS cat_name, c.status AS cat_status, ad.full_name, ad.email
@@ -184,7 +195,10 @@ router.get('/:id', (req, res) => {
        WHERE a.application_id = ?`
     )
     .get(req.params.id);
-  if (!app) return res.status(404).json({ error: 'Application not found.' });
+  // Someone else's application looks the same as one that doesn't exist
+  if (!app || (!isShelter && app.adopter_id !== viewerId)) {
+    return res.status(404).json({ error: 'Application not found.' });
+  }
 
   const history = db
     .prepare('SELECT status, remarks, changed_at FROM application_status_log WHERE application_id = ? ORDER BY log_id')
@@ -208,15 +222,6 @@ const DEFAULT_REMARKS = {
   'approved': 'Cleared for adoption.',
   'rejected': 'Application was not approved.',
 };
-
-function requireShelterKey(req, res, next) {
-  const key = process.env.SHELTER_KEY;
-  if (!key) return res.status(500).json({ error: 'SHELTER_KEY is not set on the server.' });
-  if (req.get('x-shelter-key') !== key) {
-    return res.status(401).json({ error: 'Invalid or missing shelter key.' });
-  }
-  next();
-}
 
 // PATCH /api/applications/:id/status
 router.patch('/:id/status', requireShelterKey, async (req, res) => {
