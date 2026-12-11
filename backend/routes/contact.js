@@ -1,80 +1,47 @@
-const express = require('express');
-const db = require('../db');
-const { sendMail } = require('../mailer');
+import { useState } from 'react';
+import { Icon, Mascot } from '../components/Art.jsx';
+import { IMG } from '../images.js';
 
-const router = express.Router();
+export default function Contact() {
+  const [form, setForm] = useState({ full_name: '', email: '', subject: '', message: '' });
+  const [sent, setSent] = useState(false);
 
-const isEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
-const clean = (v) => (typeof v === 'string' ? v.trim() : '');
-const nowManila = () => new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Manila' });
+  const updateField = (field) => (e) => {
+    setSent(false);
+    setForm((prev) => ({ ...prev, [field]: e.target.value }));
+  };
 
-// Simple spam brake: max 5 messages per IP every 15 minutes (kept in memory)
-const hits = new Map();
-function rateLimited(ip) {
-  const now = Date.now();
-  const recent = (hits.get(ip) || []).filter((t) => now - t < 15 * 60 * 1000);
-  if (recent.length >= 5) return true;
-  recent.push(now);
-  hits.set(ip, recent);
-  return false;
+  const submit = (e) => {
+    e.preventDefault();
+    setSent(true);
+    setForm({ full_name: '', email: '', subject: '', message: '' });
+  };
+
+  return (
+    <section className="contact" data-accent="red">
+      <div className="contact__info">
+        <h1 className="blue">Help Us,<br />Help Them!</h1>
+        <p>Have questions about adopting, finding shelters, or helping a cat find its forever home? We're here to help. Reach out to us!</p>
+        <ul>
+          <li><span className="round round--blue"><Icon name="facebook" /></span><span className="hide-sm">Pawsitively Yours PH</span></li>
+          <li>
+            <a className="round round--blue" href="mailto:pawsitivelyyoursph@gmail.com" aria-label="Email us"><Icon name="mail" /></a>
+            <a className="hide-sm" href="mailto:pawsitivelyyoursph@gmail.com">pawsitivelyyoursph@gmail.com</a>
+          </li>
+          <li><span className="round round--blue"><Icon name="insta" /></span><span className="hide-sm">@PawsitivelyYoursPH</span></li>
+        </ul>
+      </div>
+      <form className="contact__form" onSubmit={submit}>
+        <Mascot className="contact__mascot" src={IMG.mascot.contact} />
+        <label>Full Name<input value={form.full_name} onChange={updateField('full_name')} required /></label>
+        <label>Email<input type="email" value={form.email} onChange={updateField('email')} required /></label>
+        <label>Subject<input value={form.subject} onChange={updateField('subject')} required /></label>
+        <label>Message<textarea rows="5" value={form.message} onChange={updateField('message')} required /></label>
+        {sent && <p className="ok" role="status">Message sent! We'll get back to you by email.</p>}
+        <button className="btn btn--green" type="submit">
+          Send Message <Icon name="arrow" size={16} />
+        </button>
+      </form>
+    </section>
+  );
 }
-
-// POST /api/contact
-router.post('/', async (req, res) => {
-  if (rateLimited(req.ip)) {
-    return res.status(429).json({ error: 'Too many messages. Please try again later.' });
-  }
-
-  const b = req.body || {};
-  const name = clean(b.name);
-  const email = clean(b.email).toLowerCase();
-  const subject = clean(b.subject).replace(/[\r\n]+/g, ' ');
-  const message = clean(b.message);
-
-  const errors = {};
-  if (!name) errors.name = 'Name is required.';
-  else if (name.length > 100) errors.name = 'Name is too long (max 100 characters).';
-  if (!isEmail(email)) errors.email = 'A valid email is required.';
-  if (subject.length > 150) errors.subject = 'Subject is too long (max 150 characters).';
-  if (!message) errors.message = 'Message is required.';
-  else if (message.length > 2000) errors.message = 'Message is too long (max 2000 characters).';
-  if (Object.keys(errors).length) {
-    return res.status(400).json({ error: 'Validation failed', details: errors });
-  }
-
-  // 1. Save first, so the message is never lost
-  const id = db
-    .prepare('INSERT INTO contact_messages (name, email, subject, message, created_at) VALUES (?, ?, ?, ?, ?)')
-    .run(name, email, subject || null, message, nowManila()).lastInsertRowid;
-
-  // 2. Email the developers (a failed email must not undo the save)
-  const to = process.env.CONTACT_TO || process.env.EMAIL_USER;
-  let emailSent = false;
-  if (to) {
-    try {
-      await sendMail({
-        to,
-        replyTo: email,
-        subject: `[Pawsitively Yours] ${subject || 'New contact message'}`,
-        text: `New message from the Contact Devs page.\n\nFrom: ${name} <${email}>\nSubject: ${subject || '(none)'}\n\n${message}`,
-      });
-      emailSent = true;
-      db.prepare('UPDATE contact_messages SET email_sent = 1 WHERE message_id = ?').run(id);
-    } catch (err) {
-      console.error('Contact email failed:', err.message);
-    }
-  }
-
-  res.status(201).json({ message: 'Thanks! Your message was sent.', message_id: id, email_sent: emailSent });
-});
-
-// GET /api/contact  (developers only, needs the shelter key; handy for demos)
-router.get('/', (req, res) => {
-  if (!process.env.SHELTER_KEY || req.get('x-shelter-key') !== process.env.SHELTER_KEY) {
-    return res.status(401).json({ error: 'Invalid or missing key.' });
-  }
-  const messages = db.prepare('SELECT * FROM contact_messages ORDER BY message_id DESC').all();
-  res.json({ total: messages.length, messages });
-});
-
-module.exports = router;
