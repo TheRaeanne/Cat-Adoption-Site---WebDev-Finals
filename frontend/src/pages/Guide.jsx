@@ -1,14 +1,40 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { getFaqs } from '../api.js';
 import { Icon, Mascot, Paw } from '../components/Art.jsx';
 import { IMG } from '../images.js';
 import { FAQS } from '../data.js';
 
-// Paw color per FAQ row (matches the design)
 const PAWS = ['var(--blue)', 'var(--orange)', 'var(--green)', '#F6E3C8', 'var(--red)', 'var(--text)', 'var(--blue)', 'var(--orange)', 'var(--green)', '#F8D3CB', 'var(--blue)'];
+
+function normalizeFaq(item) {
+  if (Array.isArray(item)) return [item[0], item[1]];
+  return [
+    item.question ?? item.q ?? item.title ?? '',
+    item.answer ?? item.a ?? item.body ?? item.description ?? '',
+  ];
+}
 
 export default function Guide() {
   const [open, setOpen] = useState(0);
+  const [faqs, setFaqs] = useState(() => FAQS.map(normalizeFaq));
+
+  useEffect(() => {
+    let active = true;
+    getFaqs()
+      .then((data) => {
+        if (!active) return;
+        const list = Array.isArray(data) ? data : data?.faqs;
+        if (Array.isArray(list) && list.length > 0) {
+          setFaqs(list.map(normalizeFaq));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <div data-accent="blue" className="tuck">
       <section className="page-head page-head--xl">
@@ -23,7 +49,6 @@ export default function Guide() {
           ['ADOPT', 'green', 'Ready to make it official? Once your application is approved, get ready to welcome your new furry family member home. More purrs, more cuddles, and a whole lot of love await!']]
           .map(([t, c, d]) => (
             <article key={t} className={`guide__card guide__card--${c} hover-lift`}>
-              {/* IMAGE: IMG.guide.browse / connect / adopt */}
               <Mascot className="guide__art" src={IMG.guide[t.toLowerCase()]} />
               <h3>{t}</h3><p>{d}</p>
             </article>
@@ -33,8 +58,8 @@ export default function Guide() {
       <h2 className="title blue">FAQs</h2>
       <p className="center-p">Below are some of the frequently asked questions about adoption process, credibility of the partner shelters, and many more! You can also send a question to the Dev team if you have a specific concern you wish to address via the contact page.</p>
       <section className="faq">
-        {FAQS.map(([q, a], i) => (
-          <div key={q} className={`faq__item ${open === i ? 'open' : ''}`}>
+        {faqs.map(([q, a], i) => (
+          <div key={q || i} className={`faq__item ${open === i ? 'open' : ''}`}>
             <button aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)}>
               <Paw size={22} color={PAWS[i % PAWS.length]} /><span>{q}</span>
               <span className="faq__toggle"><Icon name={open === i ? 'close' : 'plus'} size={16} /></span>
