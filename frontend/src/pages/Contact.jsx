@@ -1,10 +1,35 @@
 import { useState } from 'react';
 import { Icon, Mascot } from '../components/Art.jsx';
 import { IMG } from '../images.js';
+import { sendContactMessage } from '../api.js';
 
 export default function Contact() {
+  const [form, setForm] = useState({ full_name: '', email: '', subject: '', message: '' });
   const [sent, setSent] = useState(false);
-  const submit = (e) => { e.preventDefault(); setSent(true); e.target.reset(); };
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
+
+  const updateField = (field) => (e) => {
+    setSent(false);
+    setError('');
+    setForm((prev) => ({ ...prev, [field]: e.target.value }));
+  };
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setSending(true);
+    setError('');
+    try {
+      await sendContactMessage({ name: form.full_name, email: form.email, subject: form.subject, message: form.message });
+      setSent(true);
+      setForm({ full_name: '', email: '', subject: '', message: '' });
+    } catch (err) {
+      setError(err.message || 'Could not send your message. Please try again.');
+    } finally {
+      setSending(false);
+    }
+  };
+
   return (
     <section className="contact" data-accent="red">
       <div className="contact__info">
@@ -21,12 +46,15 @@ export default function Contact() {
       </div>
       <form className="contact__form" onSubmit={submit}>
         <Mascot className="contact__mascot" src={IMG.mascot.contact} />
-        <label>Full Name<input required /></label>
-        <label>Email<input type="email" required /></label>
-        <label>Subject<input required /></label>
-        <label>Message<textarea rows="5" required /></label>
+        <label>Full Name<input value={form.full_name} onChange={updateField('full_name')} required /></label>
+        <label>Email<input type="email" value={form.email} onChange={updateField('email')} required /></label>
+        <label>Subject<input value={form.subject} onChange={updateField('subject')} required /></label>
+        <label>Message<textarea rows="5" value={form.message} onChange={updateField('message')} required /></label>
         {sent && <p className="ok" role="status">Message sent! We'll get back to you by email.</p>}
-        <button className="btn btn--green" type="submit">Send Message <Icon name="arrow" size={16} /></button>
+        {error && <p role="alert" style={{ color: 'var(--red)' }}>{error}</p>}
+        <button className="btn btn--green" type="submit" disabled={sending}>
+          {sending ? 'Sending...' : 'Send Message'} <Icon name="arrow" size={16} />
+        </button>
       </form>
     </section>
   );

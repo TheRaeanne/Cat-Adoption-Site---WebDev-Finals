@@ -124,16 +124,54 @@ export async function getFaqs() {
   return response.json();
 }
 
-export async function createFaq({ question, answer, category }) {
+// Adding an FAQ is now shelter/admin only: pass the key as shelterKey (sent in the x-shelter-key header).
+export async function createFaq({ question, answer, category, shelterKey }) {
   const response = await fetch('/api/faqs', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      ...(shelterKey ? { 'x-shelter-key': shelterKey } : {}),
+    },
     body: JSON.stringify({ question, answer, category }),
   });
 
   const data = await response.json();
   if (!response.ok) {
     throw new Error(data.error || 'Could not create FAQ');
+  }
+
+  return data;
+}
+
+// NEW: shelters. Optional filters match the backend: ?location= (city) and ?q= (name/address/city).
+export async function getShelters({ location, q } = {}) {
+  const params = new URLSearchParams();
+  if (location) params.set('location', location);
+  if (q) params.set('q', q);
+  const query = params.toString();
+
+  const response = await fetch(`/api/shelters${query ? `?${query}` : ''}`);
+
+  if (!response.ok) {
+    throw new Error('Could not load shelters');
+  }
+
+  // Returns { total, shelters: [...] }. Each shelter has
+  // shelter_id, name, address, city, facebook_url, email, contact_number, available_cats
+  return response.json();
+}
+
+// NEW: Contact form. Sends { name, email, subject, message } to POST /api/contact.
+export async function sendContactMessage({ name, email, subject, message }) {
+  const response = await fetch('/api/contact', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, email, subject, message }),
+  });
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || 'Could not send your message');
   }
 
   return data;
