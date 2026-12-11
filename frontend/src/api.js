@@ -114,3 +114,27 @@ export async function deletePetHistory(petId) {
 
   return data;
 }
+export async function getFaqs() {
+  const response = await fetch('/api/faqs');
+
+  if (!response.ok) {
+    throw new Error('Could not load FAQs');
+  }
+
+  return response.json();
+}
+
+export async function createFaq({ question, answer, category }) {
+  const response = await fetch('/api/faqs', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ question, answer, category }),
+  });
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || 'Could not create FAQ');
+  }
+
+  return data;
+}
