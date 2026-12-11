@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
+import { addPetHistory, deletePetHistory } from './api.js';
 
 // ===== Global state: theme, user, bookmarks, adoptions (saved in localStorage) =====
 const Ctx = createContext(null);
@@ -51,6 +52,30 @@ export function AppProvider({ children }) {
   const signOut = () => {
     localStorage.removeItem('token');
     setUser(null);
+    setPets([]); // pet history now belongs to the account, so the next person doesn't see it
+  };
+
+  // Pet history is saved on the server (needs login). The list is reloaded from the server on the Profile page.
+  const addPet = async (p) => {
+    try {
+      const res = await addPetHistory(p);
+      setPets((x) => [...x, res.pet]);
+    } catch (err) {
+      alert(err.message || 'Could not save pet history');
+    }
+  };
+
+  const removePet = async (i) => {
+    const target = pets[i];
+    if (!target) return;
+    try {
+      if (target.pet_id != null) await deletePetHistory(target.pet_id);
+      setPets((x) => x.filter((q) => q !== target));
+    } catch (err) {
+      // Already deleted on the server (e.g. from another device): just drop it from the screen
+      if (err.message === 'Pet not found.') setPets((x) => x.filter((q) => q !== target));
+      else alert(err.message || 'Could not remove pet history');
+    }
   };
 
   const value = {
@@ -61,7 +86,7 @@ export function AppProvider({ children }) {
     updateUser: (patch) => setUser((u) => ({ ...u, ...patch })),
     bookmarks, isBookmarked: (id) => bookmarks.includes(id),
     toggleBookmark: (id) => setBookmarks((b) => (b.includes(id) ? b.filter((x) => x !== id) : [...b, id])),
-    pets, addPet: (p) => setPets((x) => [...x, p]), removePet: (i) => setPets((x) => x.filter((_, j) => j !== i)),
+    pets, setPets, addPet, removePet,
     adoptions, addAdoption: (a) => setAdoptions((x) => [...x, a]),
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
